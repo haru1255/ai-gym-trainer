@@ -107,10 +107,10 @@ export class WorkoutHistory {
     const session = this.findActive();
     if (!session) throw new Error("Start a workout before starting rest.");
     if (session.currentRest) throw new Error("A rest interval is already running.");
-    if (!session.sets.length) throw new Error("Log a set before starting rest.");
     if (!Number.isSafeInteger(targetSeconds) || targetSeconds < 1 || targetSeconds > 600) {
       throw new RangeError("Rest duration must be between 1 and 600 seconds.");
     }
+    if (!session.sets.length) throw new Error("Log a set before starting rest.");
     session.currentRest = { startedAt: iso(this.now()), targetSeconds };
     this.persist();
     return clone(session.currentRest);

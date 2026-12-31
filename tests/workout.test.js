@@ -95,7 +95,7 @@ test("resumes sessions from storage and exports escaped CSV",()=>{
   assert.equal(restored.getActiveSession().sets.length,1);
   const csv=restored.exportCSV();
   assert.match(csv,/"Curl, ""strict"""/);
-  assert.match(csv,/workout_id,workout_started_at/);
+  assert.match(csv,/"workout_id","workout_started_at"/);
 });
 
 test("does not complete an empty session or create an invalid rest interval",()=>{

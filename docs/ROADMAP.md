@@ -29,7 +29,10 @@
 - [x] Workout sessions with per-exercise set and rep logging
 - [x] Rest intervals and live rest countdown
 - [x] Local workout history and CSV export
-- [ ] Workout plans and trends/progress dashboard
+- [x] Weekly activity dashboard, workout streaks and personal records
+- [x] Adjustable weekly workout and repetition goals
+- [x] Optional external load logging and CSV export
+- [ ] Workout program templates and longer-term trend comparisons
 - [ ] Optional installable PWA experience
 
 ## Phase 5 — Advanced capabilities

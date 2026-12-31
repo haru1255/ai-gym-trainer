@@ -44,7 +44,8 @@ function render(){
     heading.append(element("div","session-meta",mins+" min · "+session.rests.length+" rest intervals"));
     head.append(heading);
     const reps=session.sets.reduce((sum,set)=>sum+set.reps,0);
-    head.append(element("strong","session-total",session.sets.length+" sets · "+reps+" reps"));
+    const loadVolume=session.sets.reduce((sum,set)=>sum+set.reps*(set.loadKg??0),0);
+    head.append(element("strong","session-total",session.sets.length+" sets · "+reps+" reps · "+loadVolume.toFixed(1)+" kg-reps"));
     card.append(head);
     const rows=element("div","set-list");
     for(const set of session.sets){

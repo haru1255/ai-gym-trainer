@@ -1,10 +1,10 @@
 # FormLab — AI Gym Trainer
 
-**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.6 adds set logging, rest intervals, local workout history and CSV export to the calibrated exercise trackers.
+**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.7 adds progress analytics, weekly goals, training streaks, personal records and optional external-load tracking.
 
-> Status: Preview 0.6.0 · Phase 4 — workout intelligence. This is a development prototype, not a validated fitness or medical product.
+> Status: Preview 0.7.0 · Phase 4 — progress analytics. This is a development prototype, not a validated fitness or medical product.
 
-## v0.6 capabilities
+## v0.7 capabilities
 
 - Mobile browser camera access (rear/front camera switch)
 - Full-body pose estimation with 33 landmarks and live skeleton overlay
@@ -28,6 +28,11 @@
 - Workout sessions with per-exercise set numbering and rep logging
 - Configurable 30–120 second rest intervals with a live countdown
 - Device-local workout history, totals and downloadable CSV export
+- Optional external load (kg) recorded per set
+- Weekly repetitions and workout activity charts
+- Current and longest workout streaks
+- Exercise-specific personal records and estimated external-load volume
+- Adjustable weekly workout and repetition goals
 
 ## Architecture
 
@@ -103,6 +108,8 @@ ai-gym-trainer/
 ├── workout.js
 ├── history.html
 ├── history-app.js
+├── progress.html
+├── progress-app.js
 ├── package.json
 ├── tests/
 │   ├── movement.test.js
@@ -130,7 +137,8 @@ ai-gym-trainer/
 4. Push-up, lunge, curl and press tracking with exercise-specific calibration (implemented)
 5. Experimental camera-derived reminders with visibility checks (implemented, unvalidated)
 6. Workout sessions, local history and CSV export (implemented)
-7. Progress trends and advanced coaching are future work
+7. Weekly progress analytics, goals, streaks and personal records (implemented)
+8. Program templates and longer-term trend comparisons are future work
 
 ## Safety and limitations
 
@@ -138,7 +146,7 @@ ai-gym-trainer/
 - Occlusion, loose clothing, camera angle, lighting and body position can reduce tracking accuracy.
 - Squat and multi-exercise counters use personalized joint-angle references and are experimental. They count movement cycles but do not grade form, detect injury risk or guarantee safe joint ranges.
 - The v0.5 reminders are simple geometric heuristics, not a trained or validated form model. They are camera-angle dependent and may be wrong or incomplete. A clear/no-reminder state is not a form pass. Do not use them as safety guarantees or medical advice.
-- Workout sets, repetitions and rest timing are stored in this browser's local storage. They are not synced to another device or uploaded to an application backend. Clearing site data removes this history.
+- Workout sets, repetitions, optional external load, weekly goals and progress metrics are stored in this browser's local storage. They are not synced to another device or uploaded to an application backend. Clearing site data removes this history.
 - Camera frames are not recorded or sent to an application backend by this version. The app does fetch code, WASM files and model assets from CDNs; MediaPipe documents SDK usage/performance metrics collection.
 
 ## License

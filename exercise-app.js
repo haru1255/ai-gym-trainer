@@ -60,7 +60,7 @@ function updateWorkoutUI(){
   const setCount=sets.length;
   const reps=sets.reduce((sum,set)=>sum+set.reps,0);
   $("workoutStatus").textContent=active?"WORKOUT ACTIVE":"NO ACTIVE WORKOUT";
-  $("workoutTotals").textContent=setCount+" sets · "+reps+" reps logged";
+  $("workoutTotals").textContent=setCount+" sets · "+reps+" reps · "+sets.reduce((sum,set)=>sum+set.reps*(set.loadKg??0),0).toFixed(1)+" kg-reps";
   $("startWorkout").disabled=!workoutStore||Boolean(active);
   $("logSet").disabled=!active||tracker.snapshot().reps<1||Boolean(active.currentRest);
   $("finishWorkout").disabled=!active||!setCount;
@@ -102,10 +102,12 @@ function startWorkout(){
 function logWorkoutSet(){
   try{
     const reps=tracker.snapshot().reps;
+    const loadKg=Number($("loadKg").value);
     workoutStore.logSet({
       exerciseId,
       exerciseName:EXERCISES[exerciseId].name,
       reps,
+      loadKg,
       targetRestSeconds:Number($("restDuration").value)
     });
     tracker.resetReps();

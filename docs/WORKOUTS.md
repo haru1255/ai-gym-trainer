@@ -20,3 +20,9 @@ Open history.html to see completed workout totals, recent sessions and each logg
 ## Local storage and privacy
 
 The workout log uses the browser key formlab.workouts.v1. It stays in the current browser profile on the current device. It is not cloud-synced, and clearing the site's storage/browser data will remove it. Camera frames and pose landmarks are not included in the workout log.
+
+## External load and progress
+
+When logging a set, enter the total external load used for that set in kilograms. Enter 0 for bodyweight-only movements. For two dumbbells, enter their combined weight so the same convention is used over time. The progress page reports external load × reps as kg-reps; it does not include bodyweight resistance or estimate training intensity.
+
+Set a weekly workout target and repetition target on the progress page. The weekly activity chart runs Monday through Sunday. Streaks and personal records are calculated from completed sessions only. A personal record is the best logged repetition count or the highest external load entered for an exercise.

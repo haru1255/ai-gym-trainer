@@ -44,3 +44,13 @@
 - Added automated storage, validation, rest-timing and CSV tests.
 
 > Workout history stays in the browser local storage on the device. It is not cloud-synced.
+
+## 0.7.0 — Progress analytics and personal records
+
+- Added weekly activity charts, last-30-day summaries and workout streaks.
+- Added adjustable weekly workout and repetition goals.
+- Added exercise bests for repetitions and external load.
+- Added optional external load per set and estimated kg-reps volume.
+- Extended CSV export with load values and added a progress dashboard.
+
+> Training load is external load multiplied by repetitions; it does not represent bodyweight work or physiological effort. Analytics are based only on completed logged sets.

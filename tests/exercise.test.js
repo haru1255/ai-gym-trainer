@@ -50,7 +50,7 @@ test("uses one reliable side when the other is occluded",()=>{
   assert.equal(Math.round(m.angle),95);assert.equal(m.side,"left");
 });
 test("returns null when required landmarks are missing or low confidence",()=>{
-  const p=elbowPose(90);p[13].visibility=.05;
+  const p=elbowPose(90);p[13].visibility=.05;p[14].visibility=.05;
   assert.equal(measureExercise("curl",p),null);
   assert.equal(measureExercise("unknown",p),null);
 });

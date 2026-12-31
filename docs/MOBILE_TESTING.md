@@ -49,3 +49,17 @@ After pose tracking starts:
 5. Use **Reset ranges** to clear the session-observed knee angle spans. Move again and confirm new values are collected.
 
 These checks validate the app display and tracking behaviour only. They do not establish exercise technique, safe joint limits or a clinically valid range-of-motion assessment.
+
+
+## v0.4 multi-exercise checks
+
+Open `exercise.html` on the phone and select an exercise before starting the camera.
+
+- **Push-up:** use a side view. Capture arms-extended top, then a comfortable bent-elbow bottom.
+- **Lunge:** use a side or three-quarter view. Capture standing, then a comfortable lunge bottom. The counter follows the more-flexed visible knee.
+- **Bicep curl:** use a front view. Capture arms extended, then a comfortable curl contraction.
+- **Shoulder press:** use a front view. Capture a comfortable overhead position, then hands near shoulder level.
+
+For each mode, wait for the 24 stable calibration samples at both positions, finish calibration, return to the start position and complete a slow movement cycle. A repetition is counted after the counter sees the end position and return to the calibrated start.
+
+If tracked joints are occluded or confidence is low, the counter pauses and requires re-entry to the start position. These checks validate software behaviour only, not exercise form or safety.

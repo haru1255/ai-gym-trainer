@@ -19,8 +19,8 @@
 - [ ] Squat tracking with explicit calibration and recorded landmark-sequence tests
 
 ## Phase 3 — Exercise intelligence
-- [ ] Push-up, lunge, curl and shoulder-press state machines
-- [ ] Range-of-motion and tempo measurements
+- [x] Push-up, lunge, bicep-curl and shoulder-press calibrated counters
+- [x] Exercise-specific joint selection, setup guidance and tempo display
 - [ ] Exercise-specific setup and camera guidance
 - [ ] Form cues with uncertainty and confidence display
 

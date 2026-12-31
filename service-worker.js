@@ -1,5 +1,5 @@
-const CACHE_NAME = "formlab-shell-v0.3.0";
-const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./movement.js", "./squat.js", "./squat-app.js", "./squat.html", "./manifest.webmanifest", "./assets/favicon.svg"];
+const CACHE_NAME = "formlab-shell-v0.4.0";
+const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./movement.js", "./squat.js", "./squat-app.js", "./squat.html", "./exercise.js", "./exercise-app.js", "./exercise.html", "./manifest.webmanifest", "./assets/favicon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));

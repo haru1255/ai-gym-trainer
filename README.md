@@ -1,10 +1,10 @@
 # FormLab — AI Gym Trainer
 
-**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.3 adds a dedicated calibrated squat tracker with repetition phases and tempo feedback.
+**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.4 adds separate calibrated repetition tracking for push-ups, lunges, bicep curls and shoulder presses.
 
-> Status: Preview 0.3.0 · Phase 3 — calibrated squat tracking. This is a development prototype, not a validated fitness or medical product.
+> Status: Preview 0.4.0 · Phase 4 — multi-exercise tracking. This is a development prototype, not a validated fitness or medical product.
 
-## v0.3 capabilities
+## v0.4 capabilities
 
 - Mobile browser camera access (rear/front camera switch)
 - Full-body pose estimation with 33 landmarks and live skeleton overlay
@@ -18,6 +18,10 @@
 - Live standing, descending, bottom, ascending and tracking-recovery phases
 - Last-repetition tempo and confidence-based pause/re-arm behaviour
 - Dedicated mobile screen at `squat.html`
+- Multi-exercise tracker for push-ups, lunges, bicep curls and shoulder presses
+- Exercise-specific joint selection, camera guidance and start/end calibration
+- Separate multi-exercise screen at `exercise.html`
+- Confidence-aware cycle counting, partial-movement rejection and rep tempo
 
 ## Architecture
 
@@ -34,7 +38,8 @@ HTML video stream
     ├── 3D joint-angle estimates / 2D fallback
     ├── torso lean and bilateral difference signals
     ├── session-observed angle spans (not exercise-specific ROM)
-    └── calibrated squat state machine and repetition counter
+    ├── calibrated squat state machine and repetition counter
+    └── exercise-specific joint signals and calibrated multi-exercise counters
 ```
 
 ## Run movement unit tests
@@ -84,10 +89,14 @@ ai-gym-trainer/
 ├── squat.js
 ├── squat-app.js
 ├── squat.html
+├── exercise.js
+├── exercise-app.js
+├── exercise.html
 ├── package.json
 ├── tests/
 │   ├── movement.test.js
-│   └── squat.test.js
+│   ├── squat.test.js
+│   └── exercise.test.js
 ├── assets/favicon.svg
 ├── docs/
 │   ├── MOBILE_TESTING.md
@@ -103,7 +112,7 @@ ai-gym-trainer/
 1. Full-body pose tracking and camera validation (implemented)
 2. Confidence-aware smoothing, joint-angle signals and observed angle spans (implemented)
 3. Calibrated squat rep counting and phase tracking (implemented)
-4. Push-up, lunge, curl and press tracking with exercise-specific calibration
+4. Push-up, lunge, curl and press tracking with exercise-specific calibration (implemented)
 5. Workout sessions, local history and progress dashboard
 6. Advanced on-device movement intelligence and cautious coaching cues
 
@@ -111,6 +120,7 @@ ai-gym-trainer/
 
 - Joint angles prefer MediaPipe world landmarks when available; otherwise they fall back to 2D image-plane estimates. Neither output is a calibrated biomechanical measurement. The displayed session angle span is only the minimum-to-maximum observed value during the current camera session; it is not an exercise-specific range-of-motion score.
 - Occlusion, loose clothing, camera angle, lighting and body position can reduce tracking accuracy.
+- Squat and multi-exercise counters use personalized joint-angle references and are experimental. They count movement cycles but do not grade form, detect injury risk or guarantee safe joint ranges.
 - Do not use early form cues as safety guarantees or medical advice. Validate each exercise-specific rule before relying on it.
 - Camera frames are not recorded or sent to an application backend by this version. The app does fetch code, WASM files and model assets from CDNs; MediaPipe documents SDK usage/performance metrics collection.
 

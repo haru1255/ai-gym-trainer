@@ -10,3 +10,18 @@
 - Added synthetic-landmark unit tests using Node.js built-in test runner.
 
 > The observed angle span is not an exercise-specific range-of-motion score.
+
+## 0.3.0 — Calibrated squat tracking
+
+- Added standing and bottom-position calibration for squat repetitions.
+- Added descending, bottom, ascending and tracking-recovery phases.
+- Added repetition count, tempo and confidence checks.
+
+## 0.4.0 — Multi-exercise tracking
+
+- Added push-up, lunge, bicep-curl and shoulder-press tracking.
+- Added exercise-specific joint selection and camera-position guidance.
+- Added start/end position calibration and repetition tempo.
+- Added confidence-aware pause/re-arm behaviour and automated tests.
+
+> Exercise counters are experimental movement-cycle trackers, not form or safety assessments.

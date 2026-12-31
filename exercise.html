@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141b"><meta name="description" content="Multi-exercise AI repetition tracking using on-device pose estimation.">
+<title>FormLab — Multi-Exercise Tracker</title><link rel="stylesheet" href="./styles.css">
+<style>
+.exercise-page{width:min(1100px,100%);margin:auto;padding:0 22px 48px}.exercise-head{padding:34px 0 22px}.exercise-head h1{font-size:clamp(30px,5vw,48px);margin:8px 0}.exercise-head p{color:var(--muted);font-size:13px;line-height:1.7}.back-link{color:var(--accent);font:10px var(--mono);text-decoration:none}
+.exercise-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.85fr);gap:16px}.exercise-camera{position:relative;aspect-ratio:4/5;min-height:420px;background:#080c11;border:1px solid var(--line);border-radius:14px;overflow:hidden}.exercise-camera video,.exercise-camera canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}.exercise-camera canvas{pointer-events:none}.exercise-placeholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--muted);font-size:12px}.exercise-controls,.calibration-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.exercise-controls button,.calibration-actions button,.finish-button,.exercise-select{border:1px solid var(--line);border-radius:8px;padding:12px;background:#1a222c;color:var(--text);font:11px var(--sans);cursor:pointer}.exercise-controls button:first-child,.finish-button{background:var(--accent);color:#151a13;border-color:var(--accent);font-weight:800}.exercise-controls button:disabled,.calibration-actions button:disabled,.finish-button:disabled{opacity:.4;cursor:not-allowed}.exercise-select{width:100%;margin:9px 0 12px;background:#111820}.panel{background:linear-gradient(145deg,#1d2631,#151b24);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:10px}.rep-count{font-size:66px;line-height:1;color:var(--accent);font-weight:800;letter-spacing:-.06em}.muted-label{font:9px var(--mono);letter-spacing:.12em;color:var(--muted)}.phase{font:700 12px var(--mono);color:var(--accent);margin:8px 0}.guidance{color:#d7e0e6;font-size:11px;line-height:1.7;min-height:40px}.calibration-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.calibration-values div{padding:11px;background:#10161e;border:1px solid var(--line);border-radius:8px}.calibration-values strong{display:block;margin-top:7px;font:12px var(--mono)}.finish-button{width:100%;margin-top:8px}.status{font-size:10px;min-height:20px;color:var(--muted);margin-top:10px}.status[data-type=error]{color:#ff9d9d}.status[data-type=success]{color:var(--accent)}.disclaimer{font-size:9px;color:#8995a1;line-height:1.6;margin-top:13px}.guide-pill{display:inline-block;color:var(--accent);font:8px var(--mono);border:1px solid rgba(200,241,105,.25);border-radius:20px;padding:7px 9px;margin-top:8px}
+@media(max-width:720px){.exercise-page{padding:0 14px 36px}.exercise-layout{grid-template-columns:1fr}.exercise-camera{min-height:0;aspect-ratio:3/4}.exercise-head{padding-top:24px}}
+</style></head><body><main class="exercise-page">
+<a class="back-link" href="./">← FORMLAB DASHBOARD</a>
+<header class="exercise-head"><div class="eyebrow">EXERCISE INTELLIGENCE · 04.0</div><h1>Multi-exercise <span>tracker.</span></h1><p>Choose an exercise, calibrate its two reference positions and count complete movement cycles. The same pose model is reused for every exercise.</p></header>
+<div class="exercise-layout"><section>
+<div class="panel"><label class="muted-label" for="exerciseSelect">SELECT EXERCISE</label>
+<select id="exerciseSelect" class="exercise-select">
+<option value="pushup">Push-up</option><option value="lunge">Lunge</option><option value="curl">Bicep curl</option><option value="shoulderPress">Shoulder press</option>
+</select><span class="guide-pill" id="cameraGuide">SIDE VIEW</span></div>
+<div class="exercise-camera"><video id="video" playsinline autoplay muted></video><canvas id="overlay"></canvas><div class="exercise-placeholder" id="placeholder">Start the camera to detect your body and tracked joints.</div></div>
+<div class="exercise-controls"><button id="start">Start camera</button><button id="flip" disabled>Flip camera</button><button id="stop" disabled>Stop camera</button><button id="reset" disabled>Reset reps</button></div>
+<p class="status" id="status" role="status" aria-live="polite">Camera frames are analysed locally in this browser session.</p>
+</section>
+<aside>
+<section class="panel"><div class="muted-label">COMPLETED REPS</div><div class="rep-count" id="reps">0</div><div class="muted-label">LAST REP TEMPO</div><div class="phase" id="tempo">—</div><div class="muted-label">MOVEMENT PHASE</div><div class="phase" id="phase">UNCALIBRATED</div>
+<p class="guidance" id="guidance">Choose an exercise, then calibrate its start and end positions.</p>
+<div class="muted-label">JOINT ANGLE · <span id="angle">—</span> · <span id="angleBasis">—</span></div>
+<div class="muted-label" style="margin-top:6px">TRACKED SIDE · <span id="trackedSide">—</span> · CONFIDENCE · <span id="pose">—</span></div></section>
+<section class="panel"><div class="muted-label">PERSONAL CALIBRATION</div>
+<div class="calibration-values"><div><span class="muted-label" id="startLabel">START POSITION</span><strong id="startValue">Pending</strong></div><div><span class="muted-label" id="endLabel">END POSITION</span><strong id="endValue">Pending</strong></div></div>
+<div class="muted-label" id="progress">24 stable frames per capture</div>
+<div class="calibration-actions"><button id="captureStart" disabled>1 · Capture start</button><button id="captureEnd" disabled>2 · Capture end</button></div>
+<button id="finish" class="finish-button" disabled>Finish calibration</button>
+<p class="guidance" id="exerciseCue"></p>
+<p class="disclaimer">Experimental repetition counting only. It does not grade technique, estimate injury risk or establish safe joint ranges. Use comfortable positions, secure your phone and stop if you experience pain or dizziness.</p></section>
+</aside></div></main>
+<script type="module" src="./exercise-app.js"></script></body></html>

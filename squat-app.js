@@ -1,9 +1,11 @@
 import {FilesetResolver,PoseLandmarker} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs";
 import {angleAt} from "./movement.js";
 import {SquatTracker,SQUAT_PHASE} from "./squat.js";
+import {analyzeExerciseForm,FormCueStabilizer} from "./form-analysis.js";
 const $=id=>document.getElementById(id);
 const video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 const tracker=new SquatTracker();
+const formCues=new FormCueStabilizer();
 let landmarker=null,stream=null,raf=0,lastTime=-1,face="environment";
 const links=[[11,23],[12,24],[11,12],[23,24],[11,13],[13,15],[12,14],[14,16],[23,25],[25,27],[24,26],[26,28]];
 function message(text,type=""){ $("status").textContent=text; $("status").dataset.type=type;}
@@ -20,6 +22,13 @@ function updateUI(s=tracker.snapshot()){
  $("captureBottom").disabled=!stream||!s.standingCaptured||Boolean(s.captureStage);
  $("finish").disabled=!stream||!s.standingCaptured||!s.bottomCaptured||Boolean(s.captureStage);
  $("reset").disabled=!s.calibrated;
+}
+function updateFormCue(state){
+ $("formStatus").textContent=state.title;
+ $("formCue").textContent=state.message;
+ $("formPanel").dataset.level=state.level;
+ $("formMetric").textContent=state.measurement===null||state.measurement===undefined
+  ?"LIVE RULE CHECK":"SIGNAL · "+state.measurement+"°";
 }
 function draw(points){
  ctx.clearRect(0,0,canvas.width,canvas.height);if(!points)return;
@@ -44,10 +53,11 @@ function processFrame(){
     const ids=[23,24,25,26,27,28],conf=ids.map(i=>image[i]?.visibility??image[i]?.presence??0);
     const confidence=conf.every(x=>x>=.35)?conf.reduce((a,b)=>a+b,0)/conf.length:0;
     updateUI(tracker.update(metrics,performance.now(),confidence));
+    updateFormCue(formCues.update(analyzeExerciseForm("squat",image)));
     $("pose").textContent=confidence?Math.round(confidence*100)+"%":"Low confidence";
     $("angleBasis").textContent=threeD?"WORLD 3D":"IMAGE 2D";
    }else{
-    updateUI(tracker.update(null,performance.now(),0));$("pose").textContent="No body detected";
+    updateUI(tracker.update(null,performance.now(),0));updateFormCue(formCues.update(analyzeExerciseForm("squat",null)));$("pose").textContent="No body detected";
     draw(null);
    }
   }catch(error){console.error(error);message("Pose inference failed. Stop and restart camera.","error");}
@@ -74,7 +84,7 @@ function stop(){
  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
  video.pause();video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);
  $("placeholder").hidden=false;$("start").disabled=false;$("stop").disabled=true;$("flip").disabled=true;
- tracker.reset();updateUI();message("Camera stopped. Session data was not saved.");
+ tracker.reset();formCues.reset();updateFormCue(formCues.snapshot());updateUI();message("Camera stopped. Session data was not saved.");
 }
 $("start").addEventListener("click",start);$("stop").addEventListener("click",stop);
 $("flip").addEventListener("click",async()=>{if(!stream)return;face=face==="environment"?"user":"environment";stop();await start();});
@@ -82,4 +92,4 @@ $("captureStanding").addEventListener("click",()=>{tracker.beginCapture("standin
 $("captureBottom").addEventListener("click",()=>{tracker.beginCapture("bottom");updateUI();});
 $("finish").addEventListener("click",()=>{const result=tracker.finishCalibration();updateUI();message(result.message,result.ok?"success":"error");});
 $("reset").addEventListener("click",()=>updateUI(tracker.resetReps()));
-window.addEventListener("pagehide",stop);updateUI();
+window.addEventListener("pagehide",stop);updateFormCue(formCues.snapshot());updateUI();

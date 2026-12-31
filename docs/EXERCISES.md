@@ -1,4 +1,4 @@
-# Multi-exercise tracker v0.4
+# Multi-exercise tracker v0.5
 
 Open `https://<owner>.github.io/<repository>/exercise.html` after GitHub Pages deployment.
 
@@ -22,6 +22,6 @@ Open `https://<owner>.github.io/<repository>/exercise.html` after GitHub Pages d
 
 Symmetric arm exercises use the average of available left/right elbow measurements. Lunges use the more-flexed visible knee so the nearer/front leg can drive the signal. If key landmarks disappear, the counter pauses and requires a return to the calibrated start position.
 
-## Limitations
+## Experimental live reminders\n\nThe page now shows limited, rule-based movement reminders for visible torso tilt and selected joint-alignment signals. The cue engine requires stable landmarks and waits several frames before changing its message. These are geometric prompts, not validated form grading. A clear/no-reminder state does not mean the repetition is correct. See [Form cue scope](FORM_CUES.md).\n\n## Limitations
 
-The angle values are single-camera MediaPipe estimates, not calibrated biomechanics. Camera perspective, occlusion, clothing, lighting and confidence influence results. These counters identify a movement cycle only; they do not grade form, verify exercise safety or replace a qualified trainer. Video frames are not recorded or uploaded by this page.
+The angle values are single-camera MediaPipe estimates, not calibrated biomechanics. Camera perspective, occlusion, clothing, lighting and confidence influence results. These counters identify a movement cycle only; they do not grade form, verify exercise safety or replace a qualified trainer. The experimental reminders can be wrong or incomplete. Video frames are not recorded or uploaded by this page.

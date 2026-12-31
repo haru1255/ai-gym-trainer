@@ -25,3 +25,12 @@
 - Added confidence-aware pause/re-arm behaviour and automated tests.
 
 > Exercise counters are experimental movement-cycle trackers, not form or safety assessments.
+
+## 0.5.0 — Experimental live form cues
+
+- Added conservative, rule-based reminders for squat, push-up, lunge, curl and shoulder press.
+- Added visibility/pose-quality prompts when required landmarks cannot be evaluated.
+- Added frame-stabilized cue display to reduce flicker.
+- Added synthetic landmark tests for supported rules and cue stabilization.
+
+> These geometric reminders are not validated form grading, biomechanics, medical advice or injury-risk detection. A clear state does not certify technique.

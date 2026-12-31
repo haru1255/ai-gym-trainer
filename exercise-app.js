@@ -1,10 +1,12 @@
 import {FilesetResolver,PoseLandmarker} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs";
 import {EXERCISES,ExerciseTracker,measureExercise} from "./exercise.js";
+import {analyzeExerciseForm,FormCueStabilizer} from "./form-analysis.js";
 
 const $=id=>document.getElementById(id);
 const video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 let exerciseId=$("exerciseSelect").value;
 let tracker=new ExerciseTracker(exerciseId);
+const formCues=new FormCueStabilizer();
 let landmarker=null,stream=null,raf=0,lastVideoTime=-1,facingMode="environment";
 const imageSmoother=new LandmarkSmoother({alpha:.4,threshold:.35,jumpResponse:.75});
 const worldSmoother=new LandmarkSmoother({alpha:.4,threshold:.35,jumpResponse:.75});
@@ -38,6 +40,14 @@ function updateUI(state=tracker.snapshot()){
   $("cameraGuide").textContent=definition.camera+" · "+definition.setup;
 }
 
+function updateFormCue(state){
+  $("formStatus").textContent=state.title;
+  $("formCue").textContent=state.message;
+  $("formPanel").dataset.level=state.level;
+  $("formMetric").textContent=state.measurement===null||state.measurement===undefined
+    ?"LIVE RULE CHECK":"SIGNAL · "+state.measurement+"°";
+}
+
 function draw(points){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   if(!points)return;
@@ -69,9 +79,11 @@ function processFrame(){
         draw(image);
         const measurement=measureExercise(exerciseId,image,world);
         updateUI(tracker.update(measurement,performance.now()));
+        updateFormCue(formCues.update(analyzeExerciseForm(exerciseId,image)));
         $("pose").textContent=measurement?Math.round(measurement.confidence*100)+"%":"Low confidence";
       }else{
         draw(null);updateUI(tracker.update(null,performance.now()));
+        updateFormCue(formCues.update(analyzeExerciseForm(exerciseId,null)));
         $("pose").textContent="No body detected";
       }
     }catch(error){
@@ -137,7 +149,8 @@ function stopCamera(cancelCapture=true){
   video.classList.remove("mirrored");canvas.classList.remove("mirrored");
   $("placeholder").hidden=false;$("start").disabled=false;$("stop").disabled=true;$("flip").disabled=true;
   if(cancelCapture&&tracker.snapshot().captureStage)tracker.cancelCapture();
-  updateUI();
+  updateFormCue(formCues.snapshot());
+updateUI();
 }
 
 async function flipCamera(){
@@ -150,6 +163,7 @@ async function flipCamera(){
 function chooseExercise(){
   exerciseId=$("exerciseSelect").value;
   tracker=new ExerciseTracker(exerciseId);
+  formCues.reset();updateFormCue(formCues.snapshot());
   updateUI();
   setStatus("Exercise changed. Calibrate the new movement before counting.");
 }
@@ -166,4 +180,5 @@ $("finish").addEventListener("click",()=>{
 });
 $("reset").addEventListener("click",()=>updateUI(tracker.resetReps()));
 window.addEventListener("pagehide",()=>stopCamera());
+updateFormCue(formCues.snapshot());
 updateUI();

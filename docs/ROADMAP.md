@@ -21,8 +21,8 @@
 ## Phase 3 — Exercise intelligence
 - [x] Push-up, lunge, bicep-curl and shoulder-press calibrated counters
 - [x] Exercise-specific joint selection, setup guidance and tempo display
-- [ ] Exercise-specific setup and camera guidance
-- [ ] Form cues with uncertainty and confidence display
+- [x] Exercise-specific setup and camera guidance
+- [x] Experimental rule-based form reminders with uncertainty and visibility display\n- [ ] Validate exercise-specific rules against real-world video and qualified coaching review
 
 ## Phase 4 — Workout product
 - [ ] Workout plans, sets, reps and rest intervals

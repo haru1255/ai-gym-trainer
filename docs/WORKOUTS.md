@@ -28,3 +28,12 @@ When logging a set, enter the total external load used for that set in kilograms
 Set a weekly workout target and repetition target on the progress page. The weekly activity chart runs Monday through Sunday. Streaks and personal records are calculated from completed sessions only. A personal record is the best logged repetition count or the highest external load entered for an exercise.
 
 Planned workout history also stores the routine name and a snapshot of its exercise targets with each workout. Exported CSV rows include the routine name so records remain attributable after a routine is edited or deleted.
+
+
+## Adaptive training insights v0.9
+
+The progress page compares completed workouts that contain a saved routine snapshot with the planned sets and reps. Each planned set contributes at most its target reps; uncompleted sets receive no credit, while extra sets and reps do not increase the score. Free workouts are excluded from this comparison. When a routine repeats an exercise in separate blocks, logged sets are allocated to those blocks in order.
+
+Exercise trends show total logged repetitions per completed workout over the latest 90 days. They are based on logged set data, not camera-derived movement quality. The page may show a progression prompt only after the same exercise meets matching planned set and rep targets in two recent planned sessions. A loaded exercise also requires the logged average load to meet the saved planned load. Prompts are optional review suggestions; they never alter a routine, and users should consider their own effort, recovery and technique before changing training.
+
+The planner does not retain historical versions of the weekly schedule, so the app does not infer that a past scheduled workout was missed. All calculations use workout history saved in the current browser profile.

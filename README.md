@@ -1,8 +1,8 @@
 # FormLab — AI Gym Trainer
 
-**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.8 adds a smart workout planner with reusable routines, per-exercise targets, starter templates and a weekly training schedule.
+**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.9 adds planned-versus-completed workout analysis, exercise trends and conservative progression prompts.
 
-> Status: Preview 0.8.0 · Phase 4 — smart workout planning. This is a development prototype, not a validated fitness or medical product.
+> Status: Preview 0.9.0 · Phase 4 — adaptive training insights. This is a development prototype, not a validated fitness or medical product.
 
 ## v0.8 capabilities
 
@@ -37,6 +37,9 @@
 - Starter templates for full-body, upper-body and lower-body sessions
 - Monday–Sunday routine schedule with one-tap launch into the right tracker
 - Planned routine targets carried into a workout session and saved with its history
+- Planned-versus-completed scoring from saved routine snapshots, capped at planned set targets
+- Exercise-specific rep trends over the latest 90 days of logged workouts
+- Review-only progression prompts after two recent successful sessions with matching targets
 
 ## Architecture
 
@@ -110,6 +113,7 @@ ai-gym-trainer/
 ├── exercise.html
 ├── form-analysis.js
 ├── workout.js
+├── training-intelligence.js
 ├── history.html
 ├── history-app.js
 ├── progress.html
@@ -120,6 +124,7 @@ ai-gym-trainer/
 ├── package.json
 ├── tests/
 │   ├── planner.test.js
+│   ├── training-intelligence.test.js
 │   ├── movement.test.js
 │   ├── squat.test.js
 │   ├── exercise.test.js
@@ -148,7 +153,7 @@ ai-gym-trainer/
 6. Workout sessions, local history and CSV export (implemented)
 7. Weekly progress analytics, goals, streaks and personal records (implemented)
 8. Smart routine builder, starter templates and weekly schedule (implemented)
-9. Adaptive program progression and long-term comparisons are future work
+9. Adaptive program progression and long-term comparisons (v0.9 planned-target analysis and exercise trends implemented)
 
 ## Safety and limitations
 
@@ -157,6 +162,7 @@ ai-gym-trainer/
 - Squat and multi-exercise counters use personalized joint-angle references and are experimental. They count movement cycles but do not grade form, detect injury risk or guarantee safe joint ranges.
 - The v0.5 reminders are simple geometric heuristics, not a trained or validated form model. They are camera-angle dependent and may be wrong or incomplete. A clear/no-reminder state is not a form pass. Do not use them as safety guarantees or medical advice.
 - Workout sets, repetitions, optional external load, weekly goals, progress metrics, routines and schedules are stored in this browser's local storage. They are not synced to another device or uploaded to an application backend. Clearing site data removes this history.
+- Planned workout scores compare logged repetitions with the saved routine snapshot. They do not evaluate movement quality, exertion, recovery or safety. Progression prompts require two consecutive successful planned sessions with matching targets and are optional review prompts; they never change a routine automatically.
 - Camera frames are not recorded or sent to an application backend by this version. The app does fetch code, WASM files and model assets from CDNs; MediaPipe documents SDK usage/performance metrics collection.
 
 ## License

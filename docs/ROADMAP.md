@@ -34,7 +34,7 @@
 - [x] Optional external load logging and CSV export
 - [x] Reusable workout routines and starter templates
 - [x] Weekly calendar scheduling and routine launch into the tracker
-- [ ] Adaptive program progression and longer-term trend comparisons
+- [x] Planned-versus-completed workout analysis, 90-day exercise trends and conservative two-session progression prompts (v0.9; review-only)
 - [ ] Optional installable PWA experience
 
 ## Phase 5 — Advanced capabilities

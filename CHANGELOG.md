@@ -65,3 +65,13 @@
 - Added planner CRUD, schedule validation and template tests.
 
 > Routines and weekly schedules are stored locally on this browser and are not cloud-synced. Starter targets are editable planning examples, not individualized prescriptions.
+
+## 0.9.0 — Adaptive training intelligence
+
+- Added planned-versus-completed analysis based on the routine snapshot saved with each workout.
+- Added target attainment scoring that caps credit at planned reps and ignores extra sets.
+- Added 90-day exercise rep trends across completed logged workouts.
+- Added conservative, review-only progression prompts after two successful sessions with matching planned targets.
+- Expanded unit tests for partial sets, repeated exercises, trends and progression thresholds.
+
+> Scores describe logged target attainment, not exercise form or effort. Suggestions do not change routines and are not coaching or medical advice.

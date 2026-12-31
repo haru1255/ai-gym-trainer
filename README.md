@@ -1,10 +1,10 @@
 # FormLab — AI Gym Trainer
 
-**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.5 adds conservative, on-device movement reminders to the calibrated squat and multi-exercise trackers.
+**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.6 adds set logging, rest intervals, local workout history and CSV export to the calibrated exercise trackers.
 
-> Status: Preview 0.5.0 · Phase 3 — experimental movement cues. This is a development prototype, not a validated fitness or medical product.
+> Status: Preview 0.6.0 · Phase 4 — workout intelligence. This is a development prototype, not a validated fitness or medical product.
 
-## v0.5 capabilities
+## v0.6 capabilities
 
 - Mobile browser camera access (rear/front camera switch)
 - Full-body pose estimation with 33 landmarks and live skeleton overlay
@@ -25,6 +25,9 @@
 - Experimental, rule-based movement reminders for squat, push-up, lunge, curl and shoulder press
 - Frame-stabilized cue display to reduce flicker
 - Pose visibility prompts when a rule cannot be evaluated reliably
+- Workout sessions with per-exercise set numbering and rep logging
+- Configurable 30–120 second rest intervals with a live countdown
+- Device-local workout history, totals and downloadable CSV export
 
 ## Architecture
 
@@ -96,15 +99,23 @@ ai-gym-trainer/
 ├── exercise.js
 ├── exercise-app.js
 ├── exercise.html
+├── form-analysis.js
+├── workout.js
+├── history.html
+├── history-app.js
 ├── package.json
 ├── tests/
 │   ├── movement.test.js
 │   ├── squat.test.js
-│   ├── exercise.test.js\n│   └── form-analysis.test.js
+│   ├── exercise.test.js
+│   ├── form-analysis.test.js
+│   └── workout.test.js
 ├── assets/favicon.svg
 ├── docs/
+│   ├── FORM_CUES.md
 │   ├── MOBILE_TESTING.md
-│   └── ROADMAP.md
+│   ├── ROADMAP.md
+│   └── WORKOUTS.md
 ├── index.html
 ├── manifest.webmanifest
 ├── service-worker.js
@@ -117,8 +128,9 @@ ai-gym-trainer/
 2. Confidence-aware smoothing, joint-angle signals and observed angle spans (implemented)
 3. Calibrated squat rep counting and phase tracking (implemented)
 4. Push-up, lunge, curl and press tracking with exercise-specific calibration (implemented)
-5. Workout sessions, local history and progress dashboard
-6. Advanced on-device movement intelligence and cautious coaching cues
+5. Experimental camera-derived reminders with visibility checks (implemented, unvalidated)
+6. Workout sessions, local history and CSV export (implemented)
+7. Progress trends and advanced coaching are future work
 
 ## Safety and limitations
 
@@ -126,6 +138,7 @@ ai-gym-trainer/
 - Occlusion, loose clothing, camera angle, lighting and body position can reduce tracking accuracy.
 - Squat and multi-exercise counters use personalized joint-angle references and are experimental. They count movement cycles but do not grade form, detect injury risk or guarantee safe joint ranges.
 - The v0.5 reminders are simple geometric heuristics, not a trained or validated form model. They are camera-angle dependent and may be wrong or incomplete. A clear/no-reminder state is not a form pass. Do not use them as safety guarantees or medical advice.
+- Workout sets, repetitions and rest timing are stored in this browser's local storage. They are not synced to another device or uploaded to an application backend. Clearing site data removes this history.
 - Camera frames are not recorded or sent to an application backend by this version. The app does fetch code, WASM files and model assets from CDNs; MediaPipe documents SDK usage/performance metrics collection.
 
 ## License

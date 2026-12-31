@@ -22,12 +22,14 @@
 - [x] Push-up, lunge, bicep-curl and shoulder-press calibrated counters
 - [x] Exercise-specific joint selection, setup guidance and tempo display
 - [x] Exercise-specific setup and camera guidance
-- [x] Experimental rule-based form reminders with uncertainty and visibility display\n- [ ] Validate exercise-specific rules against real-world video and qualified coaching review
+- [x] Experimental rule-based form reminders with uncertainty and visibility display
+- [ ] Validate exercise-specific rules against real-world video and qualified coaching review
 
 ## Phase 4 — Workout product
-- [ ] Workout plans, sets, reps and rest intervals
-- [ ] Local workout history and export
-- [ ] Trends and progress dashboard
+- [x] Workout sessions with per-exercise set and rep logging
+- [x] Rest intervals and live rest countdown
+- [x] Local workout history and CSV export
+- [ ] Workout plans and trends/progress dashboard
 - [ ] Optional installable PWA experience
 
 ## Phase 5 — Advanced capabilities

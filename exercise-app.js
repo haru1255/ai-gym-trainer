@@ -1,12 +1,16 @@
 import {FilesetResolver,PoseLandmarker} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs";
 import {EXERCISES,ExerciseTracker,measureExercise} from "./exercise.js";
 import {analyzeExerciseForm,FormCueStabilizer} from "./form-analysis.js";
+import {WorkoutHistory} from "./workout.js";
+import {LandmarkSmoother} from "./movement.js";
 
 const $=id=>document.getElementById(id);
 const video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 let exerciseId=$("exerciseSelect").value;
 let tracker=new ExerciseTracker(exerciseId);
 const formCues=new FormCueStabilizer();
+let workoutStore=null,restTimerId=null;
+try{workoutStore=new WorkoutHistory();}catch(error){console.warn("Local workout history unavailable:",error);}
 let landmarker=null,stream=null,raf=0,lastVideoTime=-1,facingMode="environment";
 const imageSmoother=new LandmarkSmoother({alpha:.4,threshold:.35,jumpResponse:.75});
 const worldSmoother=new LandmarkSmoother({alpha:.4,threshold:.35,jumpResponse:.75});
@@ -38,6 +42,8 @@ function updateUI(state=tracker.snapshot()){
   $("trackedSide").textContent=state.trackedSide??"—";
   $("exerciseCue").textContent=definition.cue;
   $("cameraGuide").textContent=definition.camera+" · "+definition.setup;
+  const activeWorkout=workoutStore?.getActiveSession()??null;
+  $("logSet").disabled=!activeWorkout||state.reps<1||Boolean(activeWorkout.currentRest);
 }
 
 function updateFormCue(state){
@@ -46,6 +52,83 @@ function updateFormCue(state){
   $("formPanel").dataset.level=state.level;
   $("formMetric").textContent=state.measurement===null||state.measurement===undefined
     ?"LIVE RULE CHECK":"SIGNAL · "+state.measurement+"°";
+}
+
+function updateWorkoutUI(){
+  const active=workoutStore?.getActiveSession()??null;
+  const sets=active?.sets??[];
+  const setCount=sets.length;
+  const reps=sets.reduce((sum,set)=>sum+set.reps,0);
+  $("workoutStatus").textContent=active?"WORKOUT ACTIVE":"NO ACTIVE WORKOUT";
+  $("workoutTotals").textContent=setCount+" sets · "+reps+" reps logged";
+  $("startWorkout").disabled=!workoutStore||Boolean(active);
+  $("logSet").disabled=!active||tracker.snapshot().reps<1||Boolean(active.currentRest);
+  $("finishWorkout").disabled=!active||!setCount;
+  $("restControl").disabled=!active?.currentRest;
+  $("restDuration").disabled=!active||Boolean(active.currentRest);
+  if(active?.currentRest){
+    const elapsed=(Date.now()-Date.parse(active.currentRest.startedAt))/1000;
+    const remaining=Math.max(0,Math.ceil(active.currentRest.targetSeconds-elapsed));
+    $("restCountdown").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+    if(remaining===0){
+      workoutStore.finishRest();
+      $("restCountdown").textContent="00:00";
+      $("workoutMessage").textContent="Rest complete. Start your next set when ready.";
+    }else{
+      $("workoutMessage").textContent="Rest interval in progress.";
+    }
+  }else{
+    $("restCountdown").textContent="—";
+    if(active)$("workoutMessage").textContent="Log your completed set to record it and start a rest interval.";
+  }
+  if(active?.currentRest&&!restTimerId){
+    restTimerId=setInterval(()=>{updateWorkoutUI();syncRestTimer();},250);
+  }
+  syncRestTimer();
+}
+function syncRestTimer(){
+  const active=workoutStore?.getActiveSession();
+  if(!active?.currentRest&&restTimerId){
+    clearInterval(restTimerId);restTimerId=null;
+  }
+}
+function startWorkout(){
+  try{
+    workoutStore.startSession();
+    $("workoutMessage").textContent="Workout started. Complete a set, then log its rep count.";
+    updateWorkoutUI();
+  }catch(error){$("workoutMessage").textContent=error.message;}
+}
+function logWorkoutSet(){
+  try{
+    const reps=tracker.snapshot().reps;
+    workoutStore.logSet({
+      exerciseId,
+      exerciseName:EXERCISES[exerciseId].name,
+      reps,
+      targetRestSeconds:Number($("restDuration").value)
+    });
+    tracker.resetReps();
+    updateUI();
+    const target=Number($("restDuration").value);
+    if(target>0)workoutStore.startRest(target);
+    $("workoutMessage").textContent="Set saved on this device. Rest interval started.";
+    updateWorkoutUI();
+  }catch(error){$("workoutMessage").textContent=error.message;updateWorkoutUI();}
+}
+function finishRestEarly(){
+  try{
+    workoutStore.finishRest({skipped:true});
+    $("workoutMessage").textContent="Rest interval ended. Ready for the next set.";
+    updateWorkoutUI();
+  }catch(error){$("workoutMessage").textContent=error.message;}
+}
+function finishWorkout(){
+  try{
+    const session=workoutStore.completeSession();
+    $("workoutMessage").textContent="Workout saved: "+session.sets.length+" sets. View it in workout history.";
+    updateWorkoutUI();
+  }catch(error){$("workoutMessage").textContent=error.message;}
 }
 
 function draw(points){
@@ -164,7 +247,7 @@ function chooseExercise(){
   exerciseId=$("exerciseSelect").value;
   tracker=new ExerciseTracker(exerciseId);
   formCues.reset();updateFormCue(formCues.snapshot());
-  updateUI();
+  updateUI();updateWorkoutUI();
   setStatus("Exercise changed. Calibrate the new movement before counting.");
 }
 
@@ -178,7 +261,12 @@ $("finish").addEventListener("click",()=>{
   const result=tracker.finishCalibration();updateUI();
   setStatus(result.message,result.ok?"success":"error");
 });
-$("reset").addEventListener("click",()=>updateUI(tracker.resetReps()));
-window.addEventListener("pagehide",()=>stopCamera());
+$("reset").addEventListener("click",()=>{updateUI(tracker.resetReps());updateWorkoutUI();});
+$("startWorkout").addEventListener("click",startWorkout);
+$("logSet").addEventListener("click",logWorkoutSet);
+$("restControl").addEventListener("click",finishRestEarly);
+$("finishWorkout").addEventListener("click",finishWorkout);
+window.addEventListener("pagehide",()=>{stopCamera();if(restTimerId)clearInterval(restTimerId);});
 updateFormCue(formCues.snapshot());
 updateUI();
+updateWorkoutUI();

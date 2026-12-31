@@ -34,3 +34,13 @@
 - Added synthetic landmark tests for supported rules and cue stabilization.
 
 > These geometric reminders are not validated form grading, biomechanics, medical advice or injury-risk detection. A clear state does not certify technique.
+
+## 0.6.0 — Workout intelligence
+
+- Added device-local workout sessions and per-exercise set logging.
+- Added configurable rest intervals with a live countdown and early skip.
+- Added workout history summaries and CSV export.
+- Added squat and multi-exercise tracker integration.
+- Added automated storage, validation, rest-timing and CSV tests.
+
+> Workout history stays in the browser local storage on the device. It is not cloud-synced.

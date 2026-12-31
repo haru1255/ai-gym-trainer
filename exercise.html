@@ -10,7 +10,7 @@
 @media(max-width:720px){.exercise-page{padding:0 14px 36px}.exercise-layout{grid-template-columns:1fr}.exercise-camera{min-height:0;aspect-ratio:3/4}.exercise-head{padding-top:24px}}
 </style></head><body><main class="exercise-page">
 <a class="back-link" href="./">← FORMLAB DASHBOARD</a>
-<header class="exercise-head"><div class="eyebrow">EXERCISE INTELLIGENCE · 04.0</div><h1>Multi-exercise <span>tracker.</span></h1><p>Choose an exercise, calibrate its two reference positions, count complete movement cycles and log sets into a device-local workout session.</p></header>
+<header class="exercise-head"><div class="eyebrow">EXERCISE INTELLIGENCE · 08.0</div><h1>Multi-exercise <span>tracker.</span></h1><p>Choose an exercise, calibrate its two reference positions, count complete movement cycles and log sets into a device-local workout session.</p></header>
 <div class="exercise-layout"><section>
 <div class="panel"><label class="muted-label" for="exerciseSelect">SELECT EXERCISE</label>
 <select id="exerciseSelect" class="exercise-select">
@@ -34,15 +34,15 @@
 <p class="guidance" id="exerciseCue"></p>
 <p class="disclaimer">Experimental repetition counting only. It does not grade technique, estimate injury risk or establish safe joint ranges. Use comfortable positions, secure your phone and stop if you experience pain or dizziness.</p></section>
 <section class="panel" id="workoutPanel"><div class="muted-label">WORKOUT INTELLIGENCE · DEVICE-LOCAL</div>
-<div class="phase" id="workoutStatus">NO ACTIVE WORKOUT</div><div class="workout-stat" id="workoutTotals">0 sets · 0 reps logged</div>
+<div class="phase" id="workoutStatus">NO ACTIVE WORKOUT</div><div class="workout-stat" id="workoutTotals">0 sets · 0 reps logged</div><p class="workout-message" id="routineTarget">No routine selected · create a plan in Smart Workout Planner.</p>
 <div class="workout-actions"><button id="startWorkout" type="button">Start workout</button><button id="logSet" type="button" disabled>Log completed set</button></div>
 <label class="muted-label" for="loadKg">EXTERNAL LOAD PER SET · KG (0 FOR BODYWEIGHT)</label><input class="workout-select" id="loadKg" type="number" min="0" max="500" step="0.5" value="0" inputmode="decimal">
 <label class="muted-label" for="restDuration">REST BETWEEN SETS</label>
-<select class="workout-select" id="restDuration"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option><option value="120">120 seconds</option></select>
+<input class="workout-select" id="restDuration" type="number" min="0" max="600" step="5" value="60" inputmode="numeric">
 <div class="workout-timer" id="restCountdown">—</div>
 <div class="workout-actions"><button id="restControl" type="button" disabled>End rest early</button><button id="finishWorkout" type="button" disabled>Finish workout</button></div>
 <p class="workout-message" id="workoutMessage">Start a workout, calibrate your movement and log each completed set.</p>
-<a href="./history.html">View workout history and export CSV · Progress dashboard ↗</a>
+<div class="planner-buttons"><a href="./planner.html" style="color:var(--accent);font-size:10px;text-decoration:none">Smart Workout Planner ↗</a><a href="./history.html" style="color:var(--accent);font-size:10px;text-decoration:none">Workout history ↗</a><a href="./progress.html" style="color:var(--accent);font-size:10px;text-decoration:none">Progress analytics ↗</a><a href="./squat.html" style="color:var(--accent);font-size:10px;text-decoration:none">Switch tracker ↗</a></div>
 </section>
 </aside></div></main>
 <script type="module" src="./exercise-app.js"></script></body></html>

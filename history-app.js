@@ -41,7 +41,7 @@ function render(){
     const heading=element("div");
     heading.append(element("h3","",dateTime(session.startedAt)));
     const mins=Math.max(0,Math.round((Date.parse(session.completedAt)-Date.parse(session.startedAt))/60000));
-    heading.append(element("div","session-meta",mins+" min · "+session.rests.length+" rest intervals"));
+    heading.append(element("div","session-meta",mins+" min · "+session.rests.length+" rest intervals"+(session.routineSnapshot?.name?" · "+session.routineSnapshot.name:" · Free workout")));
     head.append(heading);
     const reps=session.sets.reduce((sum,set)=>sum+set.reps,0);
     const loadVolume=session.sets.reduce((sum,set)=>sum+set.reps*(set.loadKg??0),0);

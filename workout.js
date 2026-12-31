@@ -109,12 +109,38 @@ export class WorkoutHistory {
 
   getActiveSession() { return clone(this.findActive()); }
 
-  startSession() {
+  startSession({routine=null}={}) {
     const existing=this.findActive();
-    if(existing)return clone(existing);
+    if(existing){
+      if(!existing.routineSnapshot&&routine&&typeof routine.id==="string"&&Array.isArray(routine.exercises)){
+        existing.routineSnapshot={
+          id:routine.id,name:String(routine.name??"Planned workout").slice(0,60),
+          exercises:routine.exercises.map(item=>({
+            exerciseId:item.exerciseId,exerciseName:item.exerciseName,sets:item.sets,
+            reps:item.reps,restSeconds:item.restSeconds,loadKg:item.loadKg??0
+          }))
+        };
+        this.persist();
+      }
+      return clone(existing);
+    }
     const startedAt=iso(this.now());
+    const routineSnapshot=routine&&typeof routine.id==="string"&&Array.isArray(routine.exercises)
+      ?{
+        id:routine.id,
+        name:String(routine.name??"Planned workout").slice(0,60),
+        exercises:routine.exercises.map(item=>({
+          exerciseId:item.exerciseId,
+          exerciseName:item.exerciseName,
+          sets:item.sets,
+          reps:item.reps,
+          restSeconds:item.restSeconds,
+          loadKg:item.loadKg??0
+        }))
+      }:null;
     const session={
       id:this.idFactory(),startedAt,completedAt:null,status:"active",
+      routineSnapshot,
       sets:[],rests:[],currentRest:null
     };
     this.data.sessions.push(session);
@@ -283,13 +309,14 @@ export class WorkoutHistory {
   exportCSV() {
     const rows=[[
       "workout_id","workout_started_at","workout_completed_at",
-      "exercise_id","exercise_name","set_number","reps","load_kg",
+      "routine_name","exercise_id","exercise_name","set_number","reps","load_kg",
       "set_completed_at","target_rest_seconds"
     ]];
     for(const session of this.data.sessions){
       for(const set of session.sets){
         rows.push([
           session.id,session.startedAt,session.completedAt??"",
+          session.routineSnapshot?.name??"",
           set.exerciseId,set.exerciseName,set.setNumber,set.reps,set.loadKg??0,
           set.completedAt,set.targetRestSeconds
         ]);

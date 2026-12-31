@@ -32,7 +32,9 @@
 - [x] Weekly activity dashboard, workout streaks and personal records
 - [x] Adjustable weekly workout and repetition goals
 - [x] Optional external load logging and CSV export
-- [ ] Workout program templates and longer-term trend comparisons
+- [x] Reusable workout routines and starter templates
+- [x] Weekly calendar scheduling and routine launch into the tracker
+- [ ] Adaptive program progression and longer-term trend comparisons
 - [ ] Optional installable PWA experience
 
 ## Phase 5 — Advanced capabilities

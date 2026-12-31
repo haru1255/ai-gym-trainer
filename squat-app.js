@@ -3,12 +3,19 @@ import {angleAt} from "./movement.js";
 import {SquatTracker,SQUAT_PHASE} from "./squat.js";
 import {analyzeExerciseForm,FormCueStabilizer} from "./form-analysis.js";
 import {WorkoutHistory} from "./workout.js";
+import {PlanLibrary} from "./planner.js";
 const $=id=>document.getElementById(id);
 const video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 const tracker=new SquatTracker();
+let activeRoutine=null;
+try{
+ const routineId=new URLSearchParams(window.location.search).get("routine");
+ if(routineId)activeRoutine=new PlanLibrary().getRoutine(routineId);
+}catch(error){console.warn("Could not load the selected routine:",error);}
 const formCues=new FormCueStabilizer();
 let workoutStore=null,restTimerId=null;
 try{workoutStore=new WorkoutHistory();}catch(error){console.warn("Local workout history unavailable:",error);}
+if(!activeRoutine)activeRoutine=workoutStore?.getActiveSession()?.routineSnapshot??null;
 let landmarker=null,stream=null,raf=0,lastTime=-1,face="environment";
 const links=[[11,23],[12,24],[11,12],[23,24],[11,13],[13,15],[12,14],[14,16],[23,25],[25,27],[24,26],[26,28]];
 function message(text,type=""){ $("status").textContent=text; $("status").dataset.type=type;}
@@ -36,6 +43,7 @@ function updateFormCue(state){
 }
 function updateWorkoutUI(){
  const active=workoutStore?.getActiveSession()??null;
+ updateRoutineTarget(false);
  const sets=active?.sets??[];
  const setCount=sets.length;
  const reps=sets.reduce((sum,set)=>sum+set.reps,0);
@@ -70,10 +78,28 @@ function syncRestTimer(){
 }
 function startWorkout(){
  try{
-  workoutStore.startSession();
+  workoutStore.startSession({routine:activeRoutine});
   $("workoutMessage").textContent="Workout started. Complete a set, then log its rep count.";
   updateWorkoutUI();
  }catch(error){$("workoutMessage").textContent=error.message;}
+}
+function updateRoutineTarget(applyInputs=false){
+ const active=workoutStore?.getActiveSession()??null;
+ const routine=active?.routineSnapshot??activeRoutine;
+ const target=routine?.exercises?.find(item=>item.exerciseId==="squat")??null;
+ if(!target){
+  $("routineTarget").textContent=routine
+   ?"Squat is not included in "+routine.name+" · you can still log this exercise."
+   :"No routine selected · create a plan in Smart Workout Planner.";
+  if(applyInputs){$("loadKg").value=0;$("restDuration").value=60;}
+  return;
+ }
+ const done=active?.sets?.filter(set=>set.exerciseId==="squat").length??0;
+ $("routineTarget").textContent=routine.name+" · "+target.sets+" sets × "+target.reps+" reps · "+done+"/"+target.sets+" sets logged";
+ if(applyInputs){
+  $("loadKg").value=target.loadKg??0;
+  $("restDuration").value=target.restSeconds??60;
+ }
 }
 function logWorkoutSet(){
  try{
@@ -167,4 +193,4 @@ $("startWorkout").addEventListener("click",startWorkout);
 $("logSet").addEventListener("click",logWorkoutSet);
 $("restControl").addEventListener("click",finishRestEarly);
 $("finishWorkout").addEventListener("click",finishWorkout);
-window.addEventListener("pagehide",()=>{stop();if(restTimerId)clearInterval(restTimerId);});updateFormCue(formCues.snapshot());updateUI();updateWorkoutUI();
+window.addEventListener("pagehide",()=>{stop();if(restTimerId)clearInterval(restTimerId);});updateRoutineTarget(true);updateFormCue(formCues.snapshot());updateUI();updateWorkoutUI();

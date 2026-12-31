@@ -54,3 +54,14 @@
 - Extended CSV export with load values and added a progress dashboard.
 
 > Training load is external load multiplied by repetitions; it does not represent bodyweight work or physiological effort. Analytics are based only on completed logged sets.
+
+## 0.8.0 — Smart workout planner
+
+- Added reusable routine creation, editing and deletion.
+- Added supported exercise targets for sets, reps, rest and external load.
+- Added full-body, upper-body and lower-body starter templates.
+- Added a Monday–Sunday routine schedule.
+- Added routine launch into the squat or multi-exercise tracker and saved plan snapshots in workout history.
+- Added planner CRUD, schedule validation and template tests.
+
+> Routines and weekly schedules are stored locally on this browser and are not cloud-synced. Starter targets are editable planning examples, not individualized prescriptions.

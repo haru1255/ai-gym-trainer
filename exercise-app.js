@@ -3,14 +3,29 @@ import {EXERCISES,ExerciseTracker,measureExercise} from "./exercise.js";
 import {analyzeExerciseForm,FormCueStabilizer} from "./form-analysis.js";
 import {WorkoutHistory} from "./workout.js";
 import {LandmarkSmoother} from "./movement.js";
+import {PlanLibrary} from "./planner.js";
 
 const $=id=>document.getElementById(id);
 const video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 let exerciseId=$("exerciseSelect").value;
+let activeRoutine=null;
+try{
+  const routineId=new URLSearchParams(window.location.search).get("routine");
+  if(routineId)activeRoutine=new PlanLibrary().getRoutine(routineId);
+}catch(error){console.warn("Could not load the selected routine:",error);}
+if(activeRoutine){
+  const first=activeRoutine.exercises?.find(item=>EXERCISES[item.exerciseId]);
+  if(first){exerciseId=first.exerciseId;$("exerciseSelect").value=exerciseId;}
+}
 let tracker=new ExerciseTracker(exerciseId);
 const formCues=new FormCueStabilizer();
 let workoutStore=null,restTimerId=null;
 try{workoutStore=new WorkoutHistory();}catch(error){console.warn("Local workout history unavailable:",error);}
+if(!activeRoutine){
+  activeRoutine=workoutStore?.getActiveSession()?.routineSnapshot??null;
+  const first=activeRoutine?.exercises?.find(item=>EXERCISES[item.exerciseId]);
+  if(first){exerciseId=first.exerciseId;$("exerciseSelect").value=exerciseId;tracker=new ExerciseTracker(exerciseId);}
+}
 let landmarker=null,stream=null,raf=0,lastVideoTime=-1,facingMode="environment";
 const imageSmoother=new LandmarkSmoother({alpha:.4,threshold:.35,jumpResponse:.75});
 const worldSmoother=new LandmarkSmoother({alpha:.4,threshold:.35,jumpResponse:.75});
@@ -42,6 +57,7 @@ function updateUI(state=tracker.snapshot()){
   $("trackedSide").textContent=state.trackedSide??"—";
   $("exerciseCue").textContent=definition.cue;
   $("cameraGuide").textContent=definition.camera+" · "+definition.setup;
+  updateRoutineTarget(false);
   const activeWorkout=workoutStore?.getActiveSession()??null;
   $("logSet").disabled=!activeWorkout||state.reps<1||Boolean(activeWorkout.currentRest);
 }
@@ -56,6 +72,7 @@ function updateFormCue(state){
 
 function updateWorkoutUI(){
   const active=workoutStore?.getActiveSession()??null;
+  updateRoutineTarget(false);
   const sets=active?.sets??[];
   const setCount=sets.length;
   const reps=sets.reduce((sum,set)=>sum+set.reps,0);
@@ -94,10 +111,28 @@ function syncRestTimer(){
 }
 function startWorkout(){
   try{
-    workoutStore.startSession();
+    workoutStore.startSession({routine:activeRoutine});
     $("workoutMessage").textContent="Workout started. Complete a set, then log its rep count.";
     updateWorkoutUI();
   }catch(error){$("workoutMessage").textContent=error.message;}
+}
+function updateRoutineTarget(applyInputs=false){
+  const active=workoutStore?.getActiveSession()??null;
+  const routine=active?.routineSnapshot??activeRoutine;
+  const target=routine?.exercises?.find(item=>item.exerciseId===exerciseId)??null;
+  if(!target){
+    $("routineTarget").textContent=routine
+      ?"Not included in "+routine.name+" · you can still log an extra exercise."
+      :"No routine selected · create a plan in Smart Workout Planner.";
+    if(applyInputs){$("loadKg").value=0;$("restDuration").value=60;}
+    return;
+  }
+  const done=active?.sets?.filter(set=>set.exerciseId===exerciseId).length??0;
+  $("routineTarget").textContent=routine.name+" · "+target.sets+" sets × "+target.reps+" reps · "+done+"/"+target.sets+" sets logged";
+  if(applyInputs){
+    $("loadKg").value=target.loadKg??0;
+    $("restDuration").value=target.restSeconds??60;
+  }
 }
 function logWorkoutSet(){
   try{
@@ -250,6 +285,7 @@ function chooseExercise(){
   tracker=new ExerciseTracker(exerciseId);
   formCues.reset();updateFormCue(formCues.snapshot());
   updateUI();updateWorkoutUI();
+  updateRoutineTarget(true);
   setStatus("Exercise changed. Calibrate the new movement before counting.");
 }
 
@@ -269,6 +305,7 @@ $("logSet").addEventListener("click",logWorkoutSet);
 $("restControl").addEventListener("click",finishRestEarly);
 $("finishWorkout").addEventListener("click",finishWorkout);
 window.addEventListener("pagehide",()=>{stopCamera();if(restTimerId)clearInterval(restTimerId);});
+updateRoutineTarget(true);
 updateFormCue(formCues.snapshot());
 updateUI();
 updateWorkoutUI();

@@ -122,3 +122,41 @@ test("streak is zero after missing both today and yesterday",()=>{
  assert.equal(progress.streak.current,0);
  assert.equal(progress.streak.longest,1);
 });
+
+test("stores a planned routine snapshot with an active workout",()=>{
+ const {history}=fixture();
+ const routine={
+  id:"routine-a",name:"Full Body",
+  exercises:[{exerciseId:"squat",exerciseName:"Squat",sets:3,reps:10,restSeconds:90,loadKg:20}]
+ };
+ const session=history.startSession({routine});
+ assert.equal(session.routineSnapshot.id,"routine-a");
+ assert.equal(session.routineSnapshot.exercises[0].reps,10);
+ routine.name="Changed later";
+ assert.equal(history.getActiveSession().routineSnapshot.name,"Full Body");
+});
+
+test("attaches a planned routine to an existing active session when it has none",()=>{
+ const {history}=fixture();
+ const session=history.startSession();
+ const attached=history.startSession({
+  routine:{id:"routine-1",name:"Upper Body",exercises:[{
+   exerciseId:"pushup",exerciseName:"Push-up",sets:3,reps:12,restSeconds:60,loadKg:0
+  }]}
+ });
+ assert.equal(attached.id,session.id);
+ assert.equal(attached.routineSnapshot.name,"Upper Body");
+});
+
+test("exports the routine name with a planned workout's set history",()=>{
+ const {history}=fixture();
+ history.startSession({
+  routine:{id:"plan-1",name:"Leg Routine",exercises:[{
+   exerciseId:"squat",exerciseName:"Squat",sets:3,reps:10,restSeconds:90,loadKg:0
+  }]}
+ });
+ history.logSet({exerciseId:"squat",exerciseName:"Squat",reps:9});
+ const csv=history.exportCSV();
+ assert.match(csv,/"routine_name"/);
+ assert.match(csv,/"Leg Routine"/);
+});

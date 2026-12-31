@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10141b">
+  <meta name="description" content="A privacy-first, mobile-friendly AI gym trainer with real-time full-body pose tracking.">
+  <title>FormLab — AI Gym Trainer</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="FormLab home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>FORM<span class="brand-accent">LAB</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="privacy-pill"><span class="privacy-dot"></span> ON-DEVICE VISION</span>
+        <button id="installButton" class="icon-button install-button" type="button" hidden aria-label="Install app">Install</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro-row">
+        <div>
+          <p class="eyebrow">AI GYM TRAINER <span>·</span> PREVIEW 0.1.0</p>
+          <h1>Move with <span>precision.</span></h1>
+          <p class="intro-copy">Real-time full-body tracking starts here. Set up your phone, step into frame, and let the camera map your movement.</p>
+        </div>
+        <div class="phase-card"><span class="phase-number">01</span><span>POSE<br>TRACKING</span></div>
+      </section>
+
+      <section class="workspace" aria-label="Live pose tracking workspace">
+        <div class="camera-column">
+          <div class="section-heading">
+            <div><span class="section-kicker">LIVE SESSION</span><h2>Camera view</h2></div>
+            <div class="live-indicator" id="liveIndicator"><span></span><b id="liveLabel">OFFLINE</b></div>
+          </div>
+
+          <div class="camera-stage" id="cameraStage">
+            <video id="cameraVideo" playsinline autoplay muted aria-label="Live camera preview"></video>
+            <canvas id="poseCanvas" aria-label="Detected body pose overlay"></canvas>
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <div class="placeholder-icon"><span></span><span></span><span></span></div>
+              <strong>Your movement, mapped.</strong>
+              <p>Start the camera to see your full-body landmark map.</p>
+              <span class="placeholder-note">CAMERA ACCESS REQUIRED</span>
+            </div>
+            <div class="camera-hud hud-top-left"><span class="hud-dot"></span><span id="modelStatus">MODEL NOT LOADED</span></div>
+            <div class="camera-hud hud-top-right" id="fpsReadout">— FPS</div>
+            <div class="camera-hud hud-bottom-left" id="frameReadout">WAITING FOR CAMERA</div>
+          </div>
+
+          <div class="camera-controls">
+            <button id="startButton" class="primary-button" type="button"><span class="button-play">▶</span> Start tracking</button>
+            <button id="switchButton" class="secondary-button" type="button" disabled>⇄ <span>Flip camera</span></button>
+            <button id="stopButton" class="secondary-button stop-button" type="button" disabled>Stop</button>
+          </div>
+          <p class="helper-text" id="statusMessage" role="status" aria-live="polite">Ready when you are. Your camera feed stays in this browser session.</p>
+        </div>
+
+        <aside class="metrics-column">
+          <div class="section-heading metrics-heading"><div><span class="section-kicker">BODY INTELLIGENCE</span><h2>Live metrics</h2></div><span class="metric-count">33 <small>POINTS</small></span></div>
+
+          <article class="metric-card main-metric">
+            <div class="metric-card-top"><span>POSE DETECTION</span><span class="metric-symbol">✳</span></div>
+            <div class="metric-value" id="poseStatus">—</div>
+            <p id="poseDetail">Start tracking to detect your body.</p>
+            <div class="confidence-track"><span id="confidenceBar"></span></div>
+            <div class="metric-foot"><span>LANDMARK VISIBILITY</span><strong id="confidenceValue">0%</strong></div>
+          </article>
+
+          <div class="metric-grid">
+            <article class="metric-card small-metric">
+              <span class="metric-label">LEFT KNEE</span>
+              <div class="metric-value"><span id="leftKnee">—</span><small>°</small></div>
+              <p>Hip · knee · ankle</p>
+            </article>
+            <article class="metric-card small-metric">
+              <span class="metric-label">RIGHT KNEE</span>
+              <div class="metric-value"><span id="rightKnee">—</span><small>°</small></div>
+              <p>Hip · knee · ankle</p>
+            </article>
+            <article class="metric-card small-metric">
+              <span class="metric-label">LEFT ELBOW</span>
+              <div class="metric-value"><span id="leftElbow">—</span><small>°</small></div>
+              <p>Shoulder · elbow · wrist</p>
+            </article>
+            <article class="metric-card small-metric">
+              <span class="metric-label">RIGHT ELBOW</span>
+              <div class="metric-value"><span id="rightElbow">—</span><small>°</small></div>
+              <p>Shoulder · elbow · wrist</p>
+            </article>
+          </div>
+
+          <article class="next-card">
+            <div class="next-icon">↗</div>
+            <div><span class="section-kicker">NEXT MODULE</span><h3>Movement intelligence</h3><p>Exercise phases, rep counting and range-of-motion analysis are next.</p></div>
+          </article>
+        </aside>
+      </section>
+
+      <section class="setup-section">
+        <div class="setup-title"><span class="section-kicker">BEFORE YOU START</span><h2>Set your camera up right.</h2><p>A clear, full-body view gives the model the best chance of tracking all 33 landmarks.</p></div>
+        <div class="setup-grid">
+          <article class="setup-tip"><span class="tip-number">01</span><h3>Step back</h3><p>Place your phone about 2–3 metres away. Keep your head, hands, hips and feet inside the frame.</p></article>
+          <article class="setup-tip"><span class="tip-number">02</span><h3>Stabilise</h3><p>Use a tripod or secure support. Position the camera around hip height and avoid a tilted angle.</p></article>
+          <article class="setup-tip"><span class="tip-number">03</span><h3>Light the space</h3><p>Face a light source where practical. Avoid strong backlighting and keep the background uncluttered.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><span>FORMLAB <span class="footer-muted">· AI GYM TRAINER</span></span><span>BUILT FOR MOVEMENT. DESIGNED FOR PRIVACY.</span></footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

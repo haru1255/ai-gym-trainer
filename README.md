@@ -1,10 +1,10 @@
 # FormLab — AI Gym Trainer
 
-**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.2 adds confidence-aware smoothing, joint-angle signals and session-observed angle spans.
+**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.3 adds a dedicated calibrated squat tracker with repetition phases and tempo feedback.
 
-> Status: Preview 0.2.0 · Phase 2 — movement intelligence. This is a development prototype, not a validated fitness or medical product.
+> Status: Preview 0.3.0 · Phase 3 — calibrated squat tracking. This is a development prototype, not a validated fitness or medical product.
 
-## v0.2 capabilities
+## v0.3 capabilities
 
 - Mobile browser camera access (rear/front camera switch)
 - Full-body pose estimation with 33 landmarks and live skeleton overlay
@@ -14,7 +14,10 @@
 - Torso lean estimate and bilateral knee-angle difference
 - Session-observed minimum, maximum and angular span for knees, with reset control
 - Responsive interface, installable PWA shell and GitHub Pages deployment workflow
-- Eight unit tests for the movement-engine primitives
+- Calibrated squat counter with standing and comfortable-bottom capture
+- Live standing, descending, bottom, ascending and tracking-recovery phases
+- Last-repetition tempo and confidence-based pause/re-arm behaviour
+- Dedicated mobile screen at `squat.html`
 
 ## Architecture
 
@@ -30,7 +33,8 @@ HTML video stream
     ├── confidence-aware landmark smoothing
     ├── 3D joint-angle estimates / 2D fallback
     ├── torso lean and bilateral difference signals
-    └── session-observed angle spans (not exercise-specific ROM)
+    ├── session-observed angle spans (not exercise-specific ROM)
+    └── calibrated squat state machine and repetition counter
 ```
 
 ## Run movement unit tests
@@ -77,9 +81,13 @@ ai-gym-trainer/
 ├── .github/workflows/deploy.yml
 ├── app.js
 ├── movement.js
+├── squat.js
+├── squat-app.js
+├── squat.html
 ├── package.json
 ├── tests/
-│   └── movement.test.js
+│   ├── movement.test.js
+│   └── squat.test.js
 ├── assets/favicon.svg
 ├── docs/
 │   ├── MOBILE_TESTING.md
@@ -94,8 +102,8 @@ ai-gym-trainer/
 
 1. Full-body pose tracking and camera validation (implemented)
 2. Confidence-aware smoothing, joint-angle signals and observed angle spans (implemented)
-3. Squat rep counting with explicit calibration and movement-state tests
-4. Push-up, lunge, curl and press tracking with exercise-specific range and tempo
+3. Calibrated squat rep counting and phase tracking (implemented)
+4. Push-up, lunge, curl and press tracking with exercise-specific calibration
 5. Workout sessions, local history and progress dashboard
 6. Advanced on-device movement intelligence and cautious coaching cues
 

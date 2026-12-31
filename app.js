@@ -1,6 +1,7 @@
 import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs";
+import { LandmarkSmoother, RangeOfMotionTracker, analysePose, meanVisibility } from "./movement.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 const VISIBILITY_THRESHOLD = 0.45;
@@ -28,6 +29,14 @@ const els = {
   rightKnee: document.querySelector("#rightKnee"),
   leftElbow: document.querySelector("#leftElbow"),
   rightElbow: document.querySelector("#rightElbow"),
+  leftHip: document.querySelector("#leftHip"),
+  rightHip: document.querySelector("#rightHip"),
+  torsoLean: document.querySelector("#torsoLean"),
+  kneeAsymmetry: document.querySelector("#kneeAsymmetry"),
+  leftKneeRom: document.querySelector("#leftKneeRom"),
+  rightKneeRom: document.querySelector("#rightKneeRom"),
+  angleBasis: document.querySelector("#angleBasis"),
+  resetRom: document.querySelector("#resetRomButton"),
 };
 
 const ctx = els.canvas.getContext("2d");
@@ -40,6 +49,9 @@ let frameCounter = 0;
 let fpsWindowStart = 0;
 let isStarting = false;
 let deferredInstallPrompt = null;
+const smoother = new LandmarkSmoother({ alpha: 0.38, threshold: 0.35, jumpResponse: 0.72 });
+const worldSmoother = new LandmarkSmoother({ alpha: 0.38, threshold: 0.35, jumpResponse: 0.72 });
+const romTracker = new RangeOfMotionTracker();
 
 // MediaPipe Pose landmark indices and standard body connections.
 const CONNECTIONS = [
@@ -71,28 +83,21 @@ function clearMetrics() {
   els.poseDetail.textContent = "Start tracking to detect your body.";
   els.confidenceBar.style.width = "0%";
   els.confidenceValue.textContent = "0%";
-  els.leftKnee.textContent = "—";
-  els.rightKnee.textContent = "—";
-  els.leftElbow.textContent = "—";
-  els.rightElbow.textContent = "—";
+  [els.leftKnee, els.rightKnee, els.leftElbow, els.rightElbow, els.leftHip, els.rightHip,
+    els.torsoLean, els.kneeAsymmetry].forEach((element) => { if (element) element.textContent = "—"; });
+  els.leftKneeRom.textContent = "—";
+  els.rightKneeRom.textContent = "—";
+  els.angleBasis.textContent = "WAITING";
   els.frameReadout.textContent = "WAITING FOR CAMERA";
   els.fps.textContent = "— FPS";
+  els.resetRom.disabled = true;
+  smoother.reset();
+  worldSmoother.reset();
+  romTracker.reset();
 }
 
 function visible(point) {
   return Boolean(point) && (point.visibility ?? point.presence ?? 1) >= VISIBILITY_THRESHOLD;
-}
-
-function angleAt(a, b, c) {
-  if (![a,b,c].every(visible)) return null;
-  const v1 = { x: a.x - b.x, y: a.y - b.y };
-  const v2 = { x: c.x - b.x, y: c.y - b.y };
-  const dot = v1.x * v2.x + v1.y * v2.y;
-  const mag1 = Math.hypot(v1.x, v1.y);
-  const mag2 = Math.hypot(v2.x, v2.y);
-  if (!mag1 || !mag2) return null;
-  const cosine = Math.min(1, Math.max(-1, dot / (mag1 * mag2)));
-  return Math.round(Math.acos(cosine) * 180 / Math.PI);
 }
 
 function updateAngle(element, value) {
@@ -136,35 +141,51 @@ function drawPose(landmarks) {
   }
 }
 
-function updateMetrics(landmarks) {
+function formatAngle(value) {
+  return Number.isFinite(value) ? String(Math.round(value)) : "—";
+}
+
+function updateRomDisplay(snapshot) {
+  const format = (range) => !range || range.samples < 2
+    ? "Collecting…"
+    : `${range.min}° – ${range.max}°  ·  ${range.excursion}° span`;
+  els.leftKneeRom.textContent = format(snapshot.leftKnee);
+  els.rightKneeRom.textContent = format(snapshot.rightKnee);
+  els.resetRom.disabled = !stream;
+}
+
+function updateMetrics(landmarks, worldLandmarks) {
   if (!landmarks?.length) {
     els.poseStatus.textContent = "Not found";
     els.poseDetail.textContent = "Move fully into the camera frame.";
     els.confidenceBar.style.width = "0%";
     els.confidenceValue.textContent = "0%";
-    updateAngle(els.leftKnee, null);
-    updateAngle(els.rightKnee, null);
-    updateAngle(els.leftElbow, null);
-    updateAngle(els.rightElbow, null);
+    [els.leftKnee, els.rightKnee, els.leftElbow, els.rightElbow, els.leftHip, els.rightHip,
+      els.torsoLean, els.kneeAsymmetry].forEach((element) => { element.textContent = "—"; });
     els.frameReadout.textContent = "BODY NOT IN FRAME";
     return;
   }
 
-  const confidencePoints = landmarks.filter(visible);
-  const meanVisibility = confidencePoints.length
-    ? confidencePoints.reduce((sum, p) => sum + (p.visibility ?? p.presence ?? 1), 0) / confidencePoints.length
-    : 0;
-  const percentage = Math.round(meanVisibility * 100);
+  const { count, mean } = meanVisibility(landmarks);
+  const percentage = Math.round(mean * 100);
   els.poseStatus.textContent = "Body detected";
-  els.poseDetail.textContent = `${confidencePoints.length} of 33 landmarks visible`;
+  els.poseDetail.textContent = `${count} of 33 landmarks visible · smoothing active`;
   els.confidenceBar.style.width = `${percentage}%`;
   els.confidenceValue.textContent = `${percentage}%`;
-  els.frameReadout.textContent = `${confidencePoints.length}/33 LANDMARKS LOCKED`;
+  els.frameReadout.textContent = `${count}/33 LANDMARKS LOCKED`;
 
-  updateAngle(els.leftKnee, angleAt(landmarks[23], landmarks[25], landmarks[27]));
-  updateAngle(els.rightKnee, angleAt(landmarks[24], landmarks[26], landmarks[28]));
-  updateAngle(els.leftElbow, angleAt(landmarks[11], landmarks[13], landmarks[15]));
-  updateAngle(els.rightElbow, angleAt(landmarks[12], landmarks[14], landmarks[16]));
+  const metrics = analysePose(landmarks, worldLandmarks);
+  if (!metrics) return;
+  updateAngle(els.leftKnee, formatAngle(metrics.leftKnee));
+  updateAngle(els.rightKnee, formatAngle(metrics.rightKnee));
+  updateAngle(els.leftElbow, formatAngle(metrics.leftElbow));
+  updateAngle(els.rightElbow, formatAngle(metrics.rightElbow));
+  updateAngle(els.leftHip, formatAngle(metrics.leftHip));
+  updateAngle(els.rightHip, formatAngle(metrics.rightHip));
+  updateAngle(els.torsoLean, formatAngle(metrics.torsoLean));
+  updateAngle(els.kneeAsymmetry, formatAngle(metrics.kneeAsymmetry));
+  els.angleBasis.textContent = metrics.angleBasis;
+  updateRomDisplay(romTracker.update(metrics));
 }
 
 function renderLoop() {
@@ -173,9 +194,12 @@ function renderLoop() {
     lastVideoTime = els.video.currentTime;
     try {
       const result = landmarker.detectForVideo(els.video, performance.now());
-      const landmarks = result.landmarks?.[0] ?? null;
+      const rawLandmarks = result.landmarks?.[0] ?? null;
+      const landmarks = smoother.update(rawLandmarks);
+      const rawWorldLandmarks = result.worldLandmarks?.[0] ?? null;
+      const worldLandmarks = worldSmoother.update(rawWorldLandmarks);
       drawPose(landmarks);
-      updateMetrics(landmarks);
+      updateMetrics(landmarks, worldLandmarks);
       frameCounter += 1;
       const now = performance.now();
       if (!fpsWindowStart) fpsWindowStart = now;
@@ -269,6 +293,10 @@ async function startTracking() {
       throw new Error("This page is not in a secure context. Deploy it to GitHub Pages (HTTPS), then open that HTTPS link on your phone.");
     }
     await createLandmarker();
+    smoother.reset();
+    worldSmoother.reset();
+    romTracker.reset();
+    updateRomDisplay(romTracker.snapshot());
     setStatus("Requesting camera permission…");
     await openCamera(facingMode);
     els.placeholder.classList.add("hidden");
@@ -325,6 +353,11 @@ async function switchCamera() {
 els.start.addEventListener("click", startTracking);
 els.stop.addEventListener("click", () => stopTracking());
 els.flip.addEventListener("click", switchCamera);
+els.resetRom.addEventListener("click", () => {
+  romTracker.reset();
+  updateRomDisplay(romTracker.snapshot());
+  setStatus("Observed angle ranges reset. Continue moving to collect a new session span.", "success");
+});
 window.addEventListener("pagehide", () => stopTracking(false));
 
 window.addEventListener("beforeinstallprompt", (event) => {

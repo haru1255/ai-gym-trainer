@@ -26,11 +26,11 @@
     <main>
       <section class="intro-row">
         <div>
-          <p class="eyebrow">AI GYM TRAINER <span>·</span> PREVIEW 0.1.0</p>
+          <p class="eyebrow">AI GYM TRAINER <span>·</span> PREVIEW 0.2.0</p>
           <h1>Move with <span>precision.</span></h1>
-          <p class="intro-copy">Real-time full-body tracking starts here. Set up your phone, step into frame, and let the camera map your movement.</p>
+          <p class="intro-copy">Track your movement with confidence-aware smoothing, 3D joint angles and live range-of-motion signals. Set up your phone and step into frame.</p>
         </div>
-        <div class="phase-card"><span class="phase-number">01</span><span>POSE<br>TRACKING</span></div>
+        <div class="phase-card"><span class="phase-number">02</span><span>MOVEMENT<br>INTELLIGENCE</span></div>
       </section>
 
       <section class="workspace" aria-label="Live pose tracking workspace">
@@ -63,7 +63,7 @@
         </div>
 
         <aside class="metrics-column">
-          <div class="section-heading metrics-heading"><div><span class="section-kicker">BODY INTELLIGENCE</span><h2>Live metrics</h2></div><span class="metric-count">33 <small>POINTS</small></span></div>
+          <div class="section-heading metrics-heading"><div><span class="section-kicker">BODY INTELLIGENCE</span><h2>Live metrics</h2></div><div class="metrics-heading-right"><span class="angle-basis" id="angleBasis">WAITING</span><span class="metric-count">33 <small>POINTS</small></span></div></div>
 
           <article class="metric-card main-metric">
             <div class="metric-card-top"><span>POSE DETECTION</span><span class="metric-symbol">✳</span></div>
@@ -94,11 +94,37 @@
               <div class="metric-value"><span id="rightElbow">—</span><small>°</small></div>
               <p>Shoulder · elbow · wrist</p>
             </article>
+            <article class="metric-card small-metric">
+              <span class="metric-label">LEFT HIP</span>
+              <div class="metric-value"><span id="leftHip">—</span><small>°</small></div>
+              <p>Shoulder · hip · knee</p>
+            </article>
+            <article class="metric-card small-metric">
+              <span class="metric-label">RIGHT HIP</span>
+              <div class="metric-value"><span id="rightHip">—</span><small>°</small></div>
+              <p>Shoulder · hip · knee</p>
+            </article>
           </div>
+
+          <section class="movement-panel" aria-label="Movement intelligence">
+            <div class="movement-panel-head">
+              <div><span class="section-kicker">MOVEMENT INTELLIGENCE</span><h3>Session movement signals</h3></div>
+              <button id="resetRomButton" class="text-button" type="button" disabled>Reset ranges</button>
+            </div>
+            <div class="signal-grid">
+              <article class="signal-card"><span> TORSO LEAN </span><strong><span id="torsoLean">—</span><small>°</small></strong><p>Deviation from vertical · image plane</p></article>
+              <article class="signal-card"><span>KNEE ANGLE DIFFERENCE</span><strong><span id="kneeAsymmetry">—</span><small>°</small></strong><p>Absolute left/right difference</p></article>
+            </div>
+            <div class="rom-heading"><span>OBSERVED ANGLE SPAN</span><small>Session min–max · not exercise ROM</small></div>
+            <div class="rom-grid">
+              <div class="rom-row"><span>LEFT KNEE</span><strong id="leftKneeRom">—</strong></div>
+              <div class="rom-row"><span>RIGHT KNEE</span><strong id="rightKneeRom">—</strong></div>
+            </div>
+          </section>
 
           <article class="next-card">
             <div class="next-icon">↗</div>
-            <div><span class="section-kicker">NEXT MODULE</span><h3>Movement intelligence</h3><p>Exercise phases, rep counting and range-of-motion analysis are next.</p></div>
+            <div><span class="section-kicker">NEXT MODULE</span><h3>Exercise state tracking</h3><p>Calibrated squat phases, automatic repetition counting and tempo analysis are next.</p></div>
           </article>
         </aside>
       </section>

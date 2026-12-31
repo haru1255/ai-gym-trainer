@@ -1,6 +1,6 @@
 # Product roadmap
 
-## Phase 1 — Full-body pose tracking (current)
+## Phase 1 — Full-body pose tracking (implemented)
 - [x] Mobile-first camera preview with rear/front camera switching
 - [x] MediaPipe Pose Landmarker integration (33 landmarks)
 - [x] Live skeleton overlay and landmark visibility indicator
@@ -8,12 +8,15 @@
 - [x] GitHub Pages deployment workflow
 - [ ] Validate on target Android and iOS devices
 
-## Phase 2 — Movement primitives
-- [ ] Landmark smoothing and confidence-aware filtering
-- [ ] 2D and world-coordinate angle comparison
+## Phase 2 — Movement primitives (v0.2 implemented in part)
+- [x] Landmark smoothing and confidence-aware filtering
+- [x] Prefer world-coordinate joint angles with image-plane fallback
+- [x] Knee, hip and elbow angle telemetry
+- [x] Torso lean and bilateral knee-angle difference
+- [x] Session-observed angle spans with reset
+- [x] Unit tests for core movement calculations (synthetic landmarks)
 - [ ] Rep-state machine with configurable thresholds
-- [ ] Squat tracking with explicit calibration
-- [ ] Unit tests using recorded landmark sequences (not camera footage)
+- [ ] Squat tracking with explicit calibration and recorded landmark-sequence tests
 
 ## Phase 3 — Exercise intelligence
 - [ ] Push-up, lunge, curl and shoulder-press state machines

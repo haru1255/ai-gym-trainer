@@ -36,3 +36,16 @@ Then open `http://localhost:8000` on the same computer. `localhost` is treated a
 - **Black preview:** close any other app using the camera and reload the page.
 - **Model load failure:** keep an internet connection available for the first load; the app fetches the MediaPipe runtime and model from their CDNs.
 - **Low frame rate:** close other browser tabs, use a modern phone, and test in a cool environment. The first version uses a lightweight model and may fall back from GPU to CPU.
+
+
+## v0.2 movement-intelligence checks
+
+After pose tracking starts:
+
+1. Confirm the angle-basis badge reports `WORLD 3D` when the model supplies world landmarks. It should report `IMAGE 2D` if the app falls back to image coordinates.
+2. Move one knee slowly through a comfortable bend and straighten it. Confirm the knee angle changes smoothly rather than jumping excessively.
+3. Confirm hip and elbow angles appear when the corresponding joints are visible.
+4. Check the torso-lean estimate while standing upright, then gently inclining the torso. This signal is an image-plane estimate and depends on camera orientation.
+5. Use **Reset ranges** to clear the session-observed knee angle spans. Move again and confirm new values are collected.
+
+These checks validate the app display and tracking behaviour only. They do not establish exercise technique, safe joint limits or a clinically valid range-of-motion assessment.

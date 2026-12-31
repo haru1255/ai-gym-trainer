@@ -1,18 +1,20 @@
 # FormLab — AI Gym Trainer
 
-**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. The first working milestone is a live skeleton overlay with confidence and basic joint-angle telemetry.
+**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.2 adds confidence-aware smoothing, joint-angle signals and session-observed angle spans.
 
-> Status: Preview 0.1.0 · Phase 1 — full-body pose tracking. This is a development prototype, not a validated fitness or medical product.
+> Status: Preview 0.2.0 · Phase 2 — movement intelligence. This is a development prototype, not a validated fitness or medical product.
 
-## First-version capabilities
+## v0.2 capabilities
 
 - Mobile browser camera access (rear/front camera switch)
-- Full-body pose estimation with 33 landmarks
-- Live skeleton overlay
-- Landmark visibility indicator and approximate FPS
-- Left/right knee and elbow angle readouts
-- Responsive interface and installable PWA shell
-- GitHub Pages deployment workflow
+- Full-body pose estimation with 33 landmarks and live skeleton overlay
+- Confidence-aware smoothing for image and world landmarks
+- World-coordinate 3D joint angles when available, with 2D fallback
+- Left/right knee, hip and elbow angle readouts
+- Torso lean estimate and bilateral knee-angle difference
+- Session-observed minimum, maximum and angular span for knees, with reset control
+- Responsive interface, installable PWA shell and GitHub Pages deployment workflow
+- Eight unit tests for the movement-engine primitives
 
 ## Architecture
 
@@ -25,8 +27,18 @@ HTML video stream
     ↓ MediaPipe Pose Landmarker (WebAssembly / GPU with CPU fallback)
 33 body landmarks
     ├── skeleton renderer (Canvas)
-    ├── landmark visibility / confidence display
-    └── basic joint-angle telemetry
+    ├── confidence-aware landmark smoothing
+    ├── 3D joint-angle estimates / 2D fallback
+    ├── torso lean and bilateral difference signals
+    └── session-observed angle spans (not exercise-specific ROM)
+```
+
+## Run movement unit tests
+
+Node.js 20 or newer is used only for the built-in test runner; the deployed web app has no Node runtime requirement.
+
+```bash
+npm test
 ```
 
 ## Run locally on a computer
@@ -64,6 +76,10 @@ See [Mobile testing guide](docs/MOBILE_TESTING.md).
 ai-gym-trainer/
 ├── .github/workflows/deploy.yml
 ├── app.js
+├── movement.js
+├── package.json
+├── tests/
+│   └── movement.test.js
 ├── assets/favicon.svg
 ├── docs/
 │   ├── MOBILE_TESTING.md
@@ -76,16 +92,16 @@ ai-gym-trainer/
 
 ## Roadmap
 
-1. Full-body pose tracking (current)
-2. Confidence-aware smoothing and movement primitives
-3. Squat rep counting with calibration
-4. Additional exercises, ROM and tempo
+1. Full-body pose tracking and camera validation (implemented)
+2. Confidence-aware smoothing, joint-angle signals and observed angle spans (implemented)
+3. Squat rep counting with explicit calibration and movement-state tests
+4. Push-up, lunge, curl and press tracking with exercise-specific range and tempo
 5. Workout sessions, local history and progress dashboard
-6. Advanced on-device movement intelligence and coaching cues
+6. Advanced on-device movement intelligence and cautious coaching cues
 
 ## Safety and limitations
 
-- Joint angles shown in this preview are 2D image-plane estimates. They are not calibrated biomechanical measurements and should not be used alone to judge technique or injury risk.
+- Joint angles prefer MediaPipe world landmarks when available; otherwise they fall back to 2D image-plane estimates. Neither output is a calibrated biomechanical measurement. The displayed session angle span is only the minimum-to-maximum observed value during the current camera session; it is not an exercise-specific range-of-motion score.
 - Occlusion, loose clothing, camera angle, lighting and body position can reduce tracking accuracy.
 - Do not use early form cues as safety guarantees or medical advice. Validate each exercise-specific rule before relying on it.
 - Camera frames are not recorded or sent to an application backend by this version. The app does fetch code, WASM files and model assets from CDNs; MediaPipe documents SDK usage/performance metrics collection.

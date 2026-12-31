@@ -65,7 +65,7 @@ async function start(){
   catch{landmarker=await PoseLandmarker.createFromOptions(vision,{...opts,baseOptions:{...opts.baseOptions,delegate:"CPU"}});}
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:1280},height:{ideal:720}}});
   video.srcObject=stream;await video.play();canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-  $("placeholder").hidden=true;$("start").disabled=true;$("stop").disabled=false;
+  $("placeholder").hidden=true;$("start").disabled=true;$("stop").disabled=false;$("flip").disabled=false;
   message("Camera ready. Capture your standing calibration first.","success");updateUI();raf=requestAnimationFrame(processFrame);
  }catch(error){console.error(error);message(error.message||"Could not start camera. Check permissions and connection.","error");stop();}
 }
@@ -73,7 +73,7 @@ function stop(){
  if(raf)cancelAnimationFrame(raf);raf=0;
  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
  video.pause();video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);
- $("placeholder").hidden=false;$("start").disabled=false;$("stop").disabled=true;
+ $("placeholder").hidden=false;$("start").disabled=false;$("stop").disabled=true;$("flip").disabled=true;
  tracker.reset();updateUI();message("Camera stopped. Session data was not saved.");
 }
 $("start").addEventListener("click",start);$("stop").addEventListener("click",stop);

@@ -6,6 +6,8 @@ const video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 let exerciseId=$("exerciseSelect").value;
 let tracker=new ExerciseTracker(exerciseId);
 let landmarker=null,stream=null,raf=0,lastVideoTime=-1,facingMode="environment";
+const imageSmoother=new LandmarkSmoother({alpha:.4,threshold:.35,jumpResponse:.75});
+const worldSmoother=new LandmarkSmoother({alpha:.4,threshold:.35,jumpResponse:.75});
 
 const CONNECTIONS=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 function setStatus(text,type=""){ $("status").textContent=text;$("status").dataset.type=type; }
@@ -59,8 +61,10 @@ function processFrame(){
     lastVideoTime=video.currentTime;
     try{
       const result=landmarker.detectForVideo(video,performance.now());
-      const image=result.landmarks?.[0]??null;
-      const world=result.worldLandmarks?.[0]??null;
+      const rawImage=result.landmarks?.[0]??null;
+      const rawWorld=result.worldLandmarks?.[0]??null;
+      const image=imageSmoother.update(rawImage);
+      const world=worldSmoother.update(rawWorld);
       if(image){
         draw(image);
         const measurement=measureExercise(exerciseId,image,world);
@@ -101,7 +105,8 @@ async function startCamera(){
     if(!navigator.mediaDevices?.getUserMedia)throw new Error("This browser does not provide camera access.");
     $("start").disabled=true;setStatus("Preparing camera and pose model…");
     await ensureModel();
-    stream=await navigator.mediaDevices.getUserMedia({
+    imageSmoother.reset();worldSmoother.reset();
+  stream=await navigator.mediaDevices.getUserMedia({
       audio:false,
       video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}
     });
@@ -138,7 +143,7 @@ function stopCamera(cancelCapture=true){
 async function flipCamera(){
   if(!stream)return;
   facingMode=facingMode==="environment"?"user":"environment";
-  stopCamera(false);
+  stopCamera(true);
   await startCamera();
 }
 

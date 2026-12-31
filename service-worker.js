@@ -1,4 +1,4 @@
-const CACHE_NAME = "formlab-shell-v0.4.0";
+const CACHE_NAME = "formlab-shell-v0.4.1";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./movement.js", "./squat.js", "./squat-app.js", "./squat.html", "./exercise.js", "./exercise-app.js", "./exercise.html", "./manifest.webmanifest", "./assets/favicon.svg"];
 
 self.addEventListener("install", (event) => {

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./assets/icon-192.png"><link rel="stylesheet" href="./styles.css">
+<title>FormLab — Offline</title>
+<style>
+.offline-page{width:min(680px,100%);margin:0 auto;padding:12vh 22px 48px}.offline-card{padding:24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#1d2631,#151b24)}.offline-card h1{font-size:clamp(30px,7vw,46px);margin:10px 0}.offline-card p{font-size:12px;line-height:1.8;color:var(--muted)}.offline-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.offline-links a{padding:10px 13px;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-size:11px;text-decoration:none}.offline-links a.primary{background:var(--accent);color:#151a13;border-color:var(--accent);font-weight:800}
+</style></head><body><main class="offline-page">
+<a class="back-link" href="./">← FORMLAB</a><section class="offline-card">
+<div class="eyebrow">CONNECTION · OFFLINE</div><h1>You're offline <span>for now.</span></h1>
+<p>FormLab could not load this page from the network, and a saved copy of this screen was not found. Reconnect and reload, or open a screen that has already been cached on this device.</p>
+<p>Previously loaded planner, history and progress screens can work from the saved app shell. Live pose tracking still needs the MediaPipe runtime and model from their online CDNs; camera inference is not available offline in this release.</p>
+<nav class="offline-links"><a class="primary" href="./">Dashboard</a><a href="./planner.html">Workout planner</a><a href="./history.html">Workout history</a><a href="./progress.html">Progress</a></nav>
+</section></main><script type="module" src="./pwa.js"></script></body></html>

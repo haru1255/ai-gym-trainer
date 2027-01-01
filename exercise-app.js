@@ -242,6 +242,13 @@ async function startCamera(){
       audio:false,
       video:{facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}
     });
+    const cameraTrack=stream.getVideoTracks()[0];
+    cameraTrack?.addEventListener("ended",()=>{
+      if(stream?.getVideoTracks().includes(cameraTrack)){
+        stopCamera(true);
+        setStatus("The camera connection ended. Tap Start camera to reconnect.","error");
+      }
+    });
     video.srcObject=stream;await video.play();
     canvas.width=video.videoWidth;canvas.height=video.videoHeight;
     const actual=stream.getVideoTracks()[0]?.getSettings?.().facingMode;

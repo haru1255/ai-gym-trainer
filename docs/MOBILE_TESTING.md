@@ -63,3 +63,18 @@ Open `exercise.html` on the phone and select an exercise before starting the cam
 For each mode, wait for the 24 stable calibration samples at both positions, finish calibration, return to the start position and complete a slow movement cycle. A repetition is counted after the counter sees the end position and return to the calibrated start.
 
 If tracked joints are occluded or confidence is low, the counter pauses and requires re-entry to the start position. These checks validate software behaviour only, not exercise form or safety.
+
+
+## v1.0 PWA and reliability checks
+
+1. Open the dashboard, planner, history, progress, squat and exercise pages once while online so the service worker can install and cache the app shell.
+2. From each screen, check that **Install FormLab** is available when the browser supports an install prompt. On iPhone/iPad, use Safari → Share → Add to Home Screen.
+3. Launch the installed app from the home screen and confirm the start URL opens FormLab in standalone display mode.
+4. While online, start and stop the camera on the dashboard, squat and exercise tracker. Switch front/rear camera where available.
+5. While camera tracking is active, revoke camera permission or disconnect the active camera where the device supports it. Confirm the screen reports that the camera ended and enables a new start attempt.
+6. Visit each main screen once, then enable airplane mode. Confirm cached planner, history and progress screens still open and stored routines/workouts remain visible.
+7. Open a route with a query string such as squat.html?routine=... while offline after caching its base page. Confirm the cached page shell is served.
+8. Request an uncached page while offline. Confirm FormLab shows the offline page rather than returning dashboard HTML as a script or style response.
+9. Restore connectivity, reload, and confirm the new app-shell cache is active after the deployment update.
+
+**Offline boundary:** the app shell and previously cached local screens may work offline. Live pose inference is not offline-capable in v1.0 because MediaPipe runtime/WASM and the pose model are loaded from external CDNs. Complete camera and install checks on the actual device; CI smoke tests cannot validate browser permissions, hardware switching or PWA prompts.

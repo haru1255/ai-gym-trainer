@@ -35,7 +35,9 @@
 - [x] Reusable workout routines and starter templates
 - [x] Weekly calendar scheduling and routine launch into the tracker
 - [x] Planned-versus-completed workout analysis, 90-day exercise trends and conservative two-session progression prompts (v0.9; review-only)
-- [ ] Optional installable PWA experience
+- [x] Installable PWA metadata and install flow on all app pages
+- [x] Versioned offline app-shell cache, deep-link fallback and offline explanation page
+- [ ] Validate install, offline navigation and app updates on target Android and iOS devices
 
 ## Phase 5 — Advanced capabilities
 - [ ] On-device movement classification

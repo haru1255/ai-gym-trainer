@@ -1,8 +1,8 @@
 # FormLab — AI Gym Trainer
 
-**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 0.9 adds planned-versus-completed workout analysis, exercise trends and conservative progression prompts.
+**A mobile-first, browser-based AI fitness tracking project.** FormLab uses the phone camera and MediaPipe Pose Landmarker to map 33 full-body landmarks in real time. Version 1.0 focuses on a reliable installable mobile web app, shared install flow, offline app-shell caching and improved camera-stream recovery.
 
-> Status: Preview 0.9.0 · Phase 4 — adaptive training insights. This is a development prototype, not a validated fitness or medical product.
+> Status: Preview 1.0.0 · Stability and mobile experience release. This is a development prototype, not a validated fitness or medical product.
 
 ## v0.8 capabilities
 
@@ -40,6 +40,10 @@
 - Planned-versus-completed scoring from saved routine snapshots, capped at planned set targets
 - Exercise-specific rep trends over the latest 90 days of logged workouts
 - Review-only progression prompts after two recent successful sessions with matching targets
+- Install prompt available from all app screens, with iOS Add to Home Screen guidance
+- Versioned offline app-shell cache for core pages, styles, modules and install icons
+- Offline fallback page with a clear explanation of camera-model connectivity requirements
+- Camera stream-ended recovery on dashboard, squat and multi-exercise trackers
 
 ## Architecture
 
@@ -80,6 +84,13 @@ python -m http.server 8000
 
 Open `http://localhost:8000` in Chrome. Camera access is available on localhost in modern browsers.
 
+## Install and offline behaviour
+
+- Open any FormLab page in a supported browser over HTTPS and use the **Install FormLab** prompt when the browser offers installation. On iPhone/iPad, open the page in Safari, tap Share, then choose **Add to Home Screen**.
+- The service worker caches the app shell and primary screens after the first successful online visit. Previously cached planner, history and progress screens can open offline.
+- Live camera pose tracking still requires the MediaPipe JavaScript/WASM runtime and pose model from their CDNs. This release does not cache those external assets for offline inference. The first model load requires an internet connection.
+- Workout history, routines and settings remain in local browser storage on this device. Installing the PWA does not sync data across browsers or devices.
+
 ## Run on your phone
 
 For phone camera access, deploy the repository to GitHub Pages and open its **HTTPS** URL on the phone. A plain local-network HTTP URL (for example, `http://192.168.1.10:8000`) is not a secure context and normally cannot access the camera.
@@ -104,6 +115,8 @@ See [Mobile testing guide](docs/MOBILE_TESTING.md).
 ai-gym-trainer/
 ├── .github/workflows/deploy.yml
 ├── app.js
+├── pwa.js
+├── offline.html
 ├── movement.js
 ├── squat.js
 ├── squat-app.js
@@ -124,6 +137,7 @@ ai-gym-trainer/
 ├── package.json
 ├── tests/
 │   ├── planner.test.js
+│   ├── pwa.test.js
 │   ├── training-intelligence.test.js
 │   ├── movement.test.js
 │   ├── squat.test.js

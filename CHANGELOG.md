@@ -75,3 +75,15 @@
 - Expanded unit tests for partial sets, repeated exercises, trends and progression thresholds.
 
 > Scores describe logged target attainment, not exercise form or effort. Suggestions do not change routines and are not coaching or medical advice.
+
+## 1.0.0 — Stability and mobile experience
+
+- Added a shared PWA install flow to all app screens and iOS Add to Home Screen guidance.
+- Added manifest and Apple mobile web-app metadata to tracker, planner, history and progress pages.
+- Added a versioned app-shell cache containing all primary pages, local modules, styles and install icons.
+- Improved offline navigation with query-safe cached page lookup and a dedicated offline fallback.
+- Limited old-cache cleanup to FormLab cache versions instead of deleting unrelated origin caches.
+- Added camera track-ended recovery to the dashboard, squat and multi-exercise trackers.
+- Added automated smoke checks for offline shell files, local imports, app-page PWA metadata and manifest icons.
+
+> Core screens can be available offline after caching, but live pose inference still requires the MediaPipe runtime and model from online CDNs. Camera behaviour must still be field-tested on physical devices.

@@ -1,7 +1,7 @@
 import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs";
 import { LandmarkSmoother, RangeOfMotionTracker, analysePose, meanVisibility } from "./movement.js";
 
-const VERSION = "0.2.0";
+const VERSION = "1.0.0";
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 const VISIBILITY_THRESHOLD = 0.45;
@@ -14,7 +14,6 @@ const els = {
   start: document.querySelector("#startButton"),
   stop: document.querySelector("#stopButton"),
   flip: document.querySelector("#switchButton"),
-  install: document.querySelector("#installButton"),
   status: document.querySelector("#statusMessage"),
   live: document.querySelector("#liveIndicator"),
   liveLabel: document.querySelector("#liveLabel"),
@@ -48,7 +47,6 @@ let lastVideoTime = -1;
 let frameCounter = 0;
 let fpsWindowStart = 0;
 let isStarting = false;
-let deferredInstallPrompt = null;
 const smoother = new LandmarkSmoother({ alpha: 0.38, threshold: 0.35, jumpResponse: 0.72 });
 const worldSmoother = new LandmarkSmoother({ alpha: 0.38, threshold: 0.35, jumpResponse: 0.72 });
 const romTracker = new RangeOfMotionTracker();
@@ -273,6 +271,12 @@ async function openCamera(mode = facingMode) {
   });
   await els.video.play();
   const track = stream.getVideoTracks()[0];
+  track?.addEventListener("ended", () => {
+    if (stream?.getVideoTracks().includes(track)) {
+      stopTracking(false);
+      setStatus("The camera connection ended. Tap Start tracking to reconnect.", "error");
+    }
+  });
   const actualFacing = track?.getSettings?.().facingMode;
   const isFront = actualFacing ? actualFacing === "user" : mode === "user";
   els.video.classList.toggle("mirrored", isFront);
@@ -359,26 +363,5 @@ els.resetRom.addEventListener("click", () => {
   setStatus("Observed angle ranges reset. Continue moving to collect a new session span.", "success");
 });
 window.addEventListener("pagehide", () => stopTracking(false));
-
-window.addEventListener("beforeinstallprompt", (event) => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-  els.install.hidden = false;
-});
-els.install.addEventListener("click", async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  els.install.hidden = true;
-});
-
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
-      console.warn("Service worker registration skipped:", error);
-    });
-  });
-}
 
 console.info(`FormLab AI Gym Trainer ${VERSION} ready.`);

@@ -170,11 +170,18 @@ async function start(){
   const opts={baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5};
   try{landmarker=await PoseLandmarker.createFromOptions(vision,opts);}
   catch{landmarker=await PoseLandmarker.createFromOptions(vision,{...opts,baseOptions:{...opts.baseOptions,delegate:"CPU"}});}
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access is unavailable. Open FormLab using HTTPS on a supported browser.");
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:1280},height:{ideal:720}}});
+  const cameraTrack=stream.getVideoTracks()[0];
+  cameraTrack?.addEventListener("ended",()=>{
+   if(stream?.getVideoTracks().includes(cameraTrack)){
+    stop();message("The camera connection ended. Tap Start camera to reconnect.","error");
+   }
+  });
   video.srcObject=stream;await video.play();canvas.width=video.videoWidth;canvas.height=video.videoHeight;
   $("placeholder").hidden=true;$("start").disabled=true;$("stop").disabled=false;$("flip").disabled=false;
   message("Camera ready. Capture your standing calibration first.","success");updateUI();raf=requestAnimationFrame(processFrame);
- }catch(error){console.error(error);message(error.message||"Could not start camera. Check permissions and connection.","error");stop();}
+ }catch(error){console.error(error);stop();message(error.message||"Could not start camera. Check permissions and connection.","error");}
 }
 function stop(){
  if(raf)cancelAnimationFrame(raf);raf=0;
